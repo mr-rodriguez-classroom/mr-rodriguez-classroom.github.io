@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graph Connections Lab · AP Calculus BC Class 19</title>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2430;--muted:#5b6675;--line:#d5dbe4;--main:#1f4e79;--aux:#c55a11;--dd:#6a3d9a;--good:#1b7f3b;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 16px;background:var(--main);color:#fff}
+header h1{margin:0;font-size:22px}
+header .sub{font-size:14px;opacity:.9}
+main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:14px;padding:14px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+canvas{width:100%;height:auto;display:block;border-radius:8px;background:#fff}
+label{display:block;font-weight:700;margin:10px 0 4px}
+select{width:100%;font-size:15px;padding:6px;border-radius:6px;border:1px solid var(--line)}
+.note{font-size:14px;color:var(--muted);margin-top:6px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;margin-top:8px;color:var(--muted)}
+.sw{display:inline-block;width:18px;height:4px;vertical-align:middle;margin-right:4px}
+.chart{font-family:ui-monospace,Consolas,monospace;font-size:17px;background:#f2f5f9;border-radius:6px;padding:6px 8px}
+ul.cl{margin:4px 0 0;padding-left:18px}ul.cl li{margin:4px 0}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;color:#fff;font-size:13px;font-weight:700}
+.tmax{background:var(--good)}.tmin{background:var(--bad)}.tnei{background:#7f7f7f}.tfdt{background:#b07d00}
+.predict{background:#fff7e6;border:1px solid #f0c36d;border-radius:8px;padding:6px 8px;font-size:14px;margin-top:8px}
+.chk{font-weight:600;margin-top:10px;display:flex;gap:6px;align-items:center}
+</style>
+</head>
+<body>
+<header>
+  <h1>Graph Connections Lab</h1>
+  <span class="sub">AP Calculus BC · Class 19 · 5.8 sketching f from f′ · 5.9 connecting f, f′ and f″</span>
+</header>
+<main>
+  <div class="card">
+    <canvas id="cF" width="900" height="300"></canvas>
+    <canvas id="cD" width="900" height="190" style="margin-top:6px"></canvas>
+    <canvas id="cDD" width="900" height="190" style="margin-top:6px"></canvas>
+    <div class="legend"><span><i class="sw" style="background:#1f4e79"></i>f (top)</span><span><i class="sw" style="background:#c55a11"></i>f′ (middle)</span><span><i class="sw" style="background:#6a3d9a"></i>f″ (bottom)</span><span><i class="sw" style="background:rgba(31,78,121,.18);height:10px"></i>f″ &gt; 0: concave up ∪</span><span><i class="sw" style="background:rgba(197,90,17,.18);height:10px"></i>f″ &lt; 0: concave down ∩</span><span><i class="sw" style="background:#6a3d9a;height:10px;width:10px;border-radius:5px"></i>inflection</span><span>- - - zero of one graph = turn of the graph above</span></div>
+  </div>
+  <div class="card">
+    <label>Function</label>
+    <select id="fn"></select>
+    <div class="note" id="formula"></div>
+    <div class="predict"><b>Predict first:</b> cover one graph, sketch it from the other two, then uncover it. Dashed lines: a zero of one graph = a turn of the graph above.</div>
+    <label class="chk"><input type="checkbox" id="covF"> cover f</label>
+    <label class="chk"><input type="checkbox" id="covD"> cover f′</label>
+    <label class="chk"><input type="checkbox" id="covDD"> cover f″</label>
+    <label class="chk"><input type="checkbox" id="lines" checked> dashed lines through hills, valleys and inflection points</label>
+    <label>Where is f′? (direction of f)</label>
+    <div class="chart" id="chart1"></div>
+    <label>Sign chart of f″ (bend of f)</label>
+    <div class="chart" id="chart"></div>
+    <ul class="cl" id="conc"></ul>
+    <label>Hills and valleys</label>
+    <ul class="cl" id="crit"></ul>
+    <div class="note" id="note"></div>
+  </div>
+</main>
+<script>
+(function(){
+function $(id){return document.getElementById(id);}
+function fmt(v,d){if(!isFinite(v))return "—";d=(d===undefined)?2:d;var s=v.toFixed(d);if(s.indexOf(".")>=0)s=s.replace(/\.?0+$/,"");if(s==="-0")s="0";return s.replace("-","−");}
+function integ(d,x0,c0){return function(x){var n=200,h=(x-x0)/n,s=d(x0)+d(x);for(var i=1;i<n;i++)s+=(i%2?4:2)*d(x0+i*h);return c0+s*h/3;};}
+function nd(f){return function(x){var h=1e-4;return (f(x+h)-f(x-h))/(2*h);};}
+var P={
+ cubic:{name:"f(x) = x³ − 3x (both boxes)",f:function(x){return x*x*x-3*x;},d:function(x){return 3*x*x-3;},dd:function(x){return 6*x;},ds:"f′ = 3x² − 3,  f″ = 6x",lo:-2.2,hi:2.2,v:"x"},
+ kayak:{name:"Kayak revenue K(t) = 2t³ − 21t² + 60t + 15 (Entry Question)",f:function(t){return 2*t*t*t-21*t*t+60*t+15;},d:function(t){return 6*t*t-42*t+60;},dd:function(t){return 12*t-42;},ds:"K′ = 6(t − 2)(t − 5),  K″ = 12t − 42",lo:0,hi:6,v:"t",unit:" hundred $"},
+ tide:{name:"Biscayne Bay tide from h′(t) = (t − 2)(t − 6)/4 (E15)",d:function(t){return (t-2)*(t-6)/4;},dd:function(t){return (2*t-8)/4;},ds:"h′ = (t − 2)(t − 6)/4,  h″ = (t − 4)/2   (h drawn from h′ with h(0) = 40 inches)",lo:0,hi:8,v:"t",c0:40,unit:" in"},
+ tide2:{name:"Same h′, starting at 46 inches (B15)",d:function(t){return (t-2)*(t-6)/4;},dd:function(t){return (2*t-8)/4;},ds:"same h′ as E15, h(0) = 46: same shape, 6 inches higher",lo:0,hi:8,v:"t",c0:46,unit:" in"},
+ coaster:{name:"Roller coaster h(t) = 2t³ − 18t² + 30t + 60 (P15)",f:function(t){return 2*t*t*t-18*t*t+30*t+60;},d:function(t){return 6*t*t-36*t+30;},dd:function(t){return 12*t-36;},ds:"h′ = 6(t − 1)(t − 5),  h″ = 12t − 36",lo:0,hi:6,v:"t",unit:" ft"},
+ pond:{name:"Doral pond P(t) = t³ − 6t² + 9t + 2 (E16, a model for the table)",f:function(t){return t*t*t-6*t*t+9*t+2;},d:function(t){return 3*t*t-12*t+9;},dd:function(t){return 6*t-12;},ds:"P′ = 3(t − 1)(t − 3),  P″ = 6t − 12",lo:0,hi:4,v:"t",unit:" ft"},
+ metro:{name:"Metromover: position, velocity, acceleration (P16)",f:function(t){var u=t-2;return u*u*u-3*u+4;},d:function(t){var u=t-2;return 3*u*u-3;},dd:function(t){return 6*(t-2);},ds:"s = (t − 2)³ − 3(t − 2) + 4,  v = s′ = 3(t − 2)² − 3,  a = s″ = 6(t − 2)",lo:0,hi:4,v:"t",unit:""},
+ cafe:{name:"Café sales from S′(t) = 100 − (t − 13)² (B16)",d:function(t){return 100-(t-13)*(t-13);},dd:function(t){return -2*(t-13);},ds:"S′ = 100 − (t − 13)² dollars per hour, top at 1 p.m.  (S drawn from S′, S(8) = 0)",lo:8,hi:18,v:"t",c0:0,unit:" $"},
+ river:{name:"Miami River gauge from L′(t) = (t − 1)(t − 4) (H1)",d:function(t){return (t-1)*(t-4);},dd:function(t){return 2*t-5;},ds:"L′ = (t − 1)(t − 4),  L″ = 2t − 5   (L drawn from L′, L(0) = 20)",lo:0,hi:6,v:"t",c0:20,unit:" in"},
+ drone:{name:"Everglades drone from A′(t) = (t − 2)(t − 5) (H2)",d:function(t){return (t-2)*(t-5);},dd:function(t){return 2*t-7;},ds:"A′ = (t − 2)(t − 5),  A″ = 2t − 7   (A drawn from A′, A(0) = 30 m)",lo:0,hi:7,v:"t",c0:30,unit:" m"},
+ zoo:{name:"Zoo Miami V(t) = t³ − 9t² + 24t + 10 (H4)",f:function(t){return t*t*t-9*t*t+24*t+10;},d:function(t){return 3*t*t-18*t+24;},dd:function(t){return 6*t-18;},ds:"V′ = 3(t − 2)(t − 4),  V″ = 6t − 18",lo:0,hi:6,v:"t",unit:" hundred"},
+ quartic:{name:"f(x) = x⁴ (f″(0) = 0, no inflection)",f:function(x){return x*x*x*x;},d:function(x){return 4*x*x*x;},dd:function(x){return 12*x*x;},ds:"f′ = 4x³,  f″ = 12x²",lo:-1.6,hi:1.6,v:"x"}
+};
+var sel=$("fn");Object.keys(P).forEach(function(k){var o=document.createElement("option");o.value=k;o.textContent=P[k].name;sel.appendChild(o);});
+Object.keys(P).forEach(function(k){var F=P[k];
+ if(!F.d&&F.dd)F.d=integ(F.dd,F.lo,F.d0||0);
+ if(!F.f)F.f=integ(F.d,F.lo,F.c0||0);
+ if(!F.dd)F.dd=nd(F.d);F.unit=F.unit||"";});
+
+function Plot(cv,x0,x1,y0,y1){var c=cv.getContext("2d"),W=cv.width,H=cv.height,pad=54;
+ function X(x){return pad+(x-x0)/(x1-x0)*(W-pad-16);} function Y(y){return H-26-(y-y0)/(y1-y0)*(H-40);}
+ function nice(span){var p=Math.pow(10,Math.floor(Math.log10(span/5))),m=span/5/p;return (m<1.5?1:m<3.5?2:m<7.5?5:10)*p;}
+ c.clearRect(0,0,W,H);c.font="13px system-ui,Arial";c.fillStyle="#5b6675";c.strokeStyle="#e3e7ee";c.lineWidth=1;
+ var sx=nice(x1-x0),sy=nice(y1-y0),v;
+ for(v=Math.ceil(x0/sx)*sx;v<=x1+1e-9;v+=sx){c.beginPath();c.moveTo(X(v),14);c.lineTo(X(v),H-26);c.stroke();c.textAlign="center";c.fillText(fmt(v),X(v),H-8);}
+ for(v=Math.ceil(y0/sy)*sy;v<=y1+1e-9;v+=sy){c.beginPath();c.moveTo(pad,Y(v));c.lineTo(W-16,Y(v));c.stroke();c.textAlign="right";c.fillText(fmt(v),pad-6,Y(v)+4);}
+ if(y0<0&&y1>0){c.strokeStyle="#7f7f7f";c.lineWidth=1.5;c.beginPath();c.moveTo(pad,Y(0));c.lineTo(W-16,Y(0));c.stroke();}
+ return {c:c,X:X,Y:Y,H:H,
+  curve:function(f,col,w,lo,hi){c.save();c.strokeStyle=col;c.lineWidth=w||3;c.beginPath();var st=false;for(var i=0;i<=600;i++){var x=lo+(hi-lo)*i/600,y=f(x);if(!isFinite(y)){st=false;continue;}var px=X(x),py=Y(y);if(!st){c.moveTo(px,py);st=true;}else c.lineTo(px,py);}c.stroke();c.restore();},
+  dot:function(x,y,col,r){c.beginPath();c.arc(X(x),Y(y),r||6,0,7);c.fillStyle=col;c.fill();},
+  label:function(x,y,t,col,dy){c.fillStyle=col;c.font="bold 14px system-ui,Arial";c.textAlign="center";c.fillText(t,X(x),Y(y)+(dy||-12));}};}
+function range(f,lo,hi){var m=Infinity,M=-Infinity;for(var i=0;i<=400;i++){var y=f(lo+(hi-lo)*i/400);if(isFinite(y)){m=Math.min(m,y);M=Math.max(M,y);}}if(M-m<1e-9){m-=1;M+=1;}var p=(M-m)*0.14;return [m-p,M+p];}
+function zeros(g,lo,hi){var out=[],n=3000,h=(hi-lo)/n,i,x,prev=g(lo);
+ for(i=1;i<=n;i++){x=lo+i*h;var y=g(x);
+  if(isFinite(prev)&&isFinite(y)&&prev*y<0){var a=x-h,b=x;for(var k=0;k<60;k++){var m=(a+b)/2;if(g(a)*g(m)<=0)b=m;else a=m;}out.push((a+b)/2);}
+  else if(isFinite(y)&&Math.abs(y)<1e-10)out.push(x);prev=y;}
+ for(i=1;i<n;i++){x=lo+i*h;var a1=Math.abs(g(x-h)),a2=Math.abs(g(x)),a3=Math.abs(g(x+h));if(a2<=a1&&a2<=a3&&a2<1e-3){out.push(x);}}
+ out=out.filter(function(c){return c>lo+1e-6&&c<hi-1e-6;}).map(function(c){var r=Math.round(c*100)/100;return Math.abs(c-r)<3e-3?r:c;});
+ out.sort(function(p,q){return p-q;});var u=[];out.forEach(function(c){if(!u.length||Math.abs(c-u[u.length-1])>1e-2)u.push(c);});return u;}
+function sg(v){return v>1e-9?"+":(v<-1e-9?"−":"0");}
+function shade(Pl,F,cuts,cv){var c=Pl.c;for(var i=0;i<cuts.length-1;i++){var mid=(cuts[i]+cuts[i+1])/2,s=sg(F.dd(mid));
+  c.fillStyle=s==="+"?"rgba(31,78,121,0.10)":(s==="−"?"rgba(197,90,17,0.10)":"rgba(0,0,0,0)");c.fillRect(Pl.X(cuts[i]),14,Pl.X(cuts[i+1])-Pl.X(cuts[i]),cv.height-40);}}
+
+function draw(){var F=P[sel.value];$("formula").textContent=F.ds;
+ var iz=zeros(F.dd,F.lo,F.hi),cs=zeros(F.d,F.lo,F.hi),cuts=[F.lo].concat(iz).concat([F.hi]);
+ var infl=iz.filter(function(z){var e=1e-2;return sg(F.dd(z-e))!==sg(F.dd(z+e))&&sg(F.dd(z-e))!=="0"&&sg(F.dd(z+e))!=="0";});
+ // f''
+ var r2=range(F.dd,F.lo,F.hi);if(r2[0]>0)r2[0]=-0.2*r2[1];if(r2[1]<0)r2[1]=-0.2*r2[0];
+ var Q=Plot($("cDD"),F.lo,F.hi,r2[0],r2[1]);shade(Q,F,cuts,$("cDD"));
+ for(var i=0;i<cuts.length-1;i++){var mid=(cuts[i]+cuts[i+1])/2,s=sg(F.dd(mid));Q.c.fillStyle=s==="+"?"#1f4e79":"#c55a11";Q.c.font="bold 26px system-ui,Arial";Q.c.textAlign="center";Q.c.fillText(s,Q.X(mid),42);}
+ Q.curve(F.dd,"#6a3d9a",3,F.lo,F.hi);Q.c.fillStyle="#6a3d9a";Q.c.font="bold 14px system-ui,Arial";Q.c.textAlign="left";Q.c.fillText("f″",60,28);
+ // f'
+ var r1=range(F.d,F.lo,F.hi);if(r1[0]>0)r1[0]=-0.2*r1[1];if(r1[1]<0)r1[1]=-0.2*r1[0];
+ var D=Plot($("cD"),F.lo,F.hi,r1[0],r1[1]);
+ D.curve(F.d,"#c55a11",3,F.lo,F.hi);infl.forEach(function(z){D.dot(z,F.d(z),"#6a3d9a",6);});cs.forEach(function(z){D.dot(z,0,"#c55a11",5);});
+ D.c.fillStyle="#c55a11";D.c.font="bold 14px system-ui,Arial";D.c.textAlign="left";D.c.fillText("f′",60,28);
+ // f
+ var rf=range(F.f,F.lo,F.hi),T=Plot($("cF"),F.lo,F.hi,rf[0],rf[1]);shade(T,F,cuts,$("cF"));
+ for(i=0;i<cuts.length-1;i++){var m2=(cuts[i]+cuts[i+1])/2,s2=sg(F.dd(m2));if(s2!=="0"){T.c.fillStyle=s2==="+"?"#1f4e79":"#c55a11";T.c.font="bold 22px system-ui,Arial";T.c.textAlign="center";T.c.fillText(s2==="+"?"∪":"∩",T.X(m2),36);}}
+ T.curve(F.f,"#1f4e79",3.4,F.lo,F.hi);
+ infl.forEach(function(z){T.dot(z,F.f(z),"#6a3d9a",7);T.label(z,F.f(z),"inflection","#6a3d9a",24);});
+ cs.forEach(function(z){var dd=F.dd(z),k=Math.abs(dd)<1e-6?"?":(dd<0?"max":"min");T.dot(z,F.f(z),"#c55a11",6);T.label(z,F.f(z),k==="max"?"rel max":k==="min"?"rel min":"f″ = 0","#c55a11",k==="min"?-14:-12);});
+ T.c.fillStyle="#1f4e79";T.c.font="bold 14px system-ui,Arial";T.c.textAlign="left";T.c.fillText("f",60,28);
+ // dashed lines and covers
+ var marks=cs.concat(infl);
+ [[T,"covF"],[D,"covD"],[Q,"covDD"]].forEach(function(pr){var Pl=pr[0],c=Pl.c;
+  if($("lines").checked){c.save();c.setLineDash([6,5]);c.strokeStyle="#7f7f7f";c.lineWidth=1.2;marks.forEach(function(z){c.beginPath();c.moveTo(Pl.X(z),12);c.lineTo(Pl.X(z),Pl.H-26);c.stroke();});c.restore();}
+  if($(pr[1]).checked){c.save();c.fillStyle="#eef1f6";c.fillRect(50,8,c.canvas.width-60,Pl.H-30);c.fillStyle="#5b6675";c.font="bold 20px system-ui,Arial";c.textAlign="center";
+   c.fillText("covered — predict this graph from the others, then uncover it",c.canvas.width/2,Pl.H/2);c.restore();}});
+ var t1="";var dc=[F.lo].concat(cs).concat([F.hi]);for(var j=0;j<dc.length-1;j++){var mj=(dc[j]+dc[j+1])/2,sj=sg(F.d(mj));t1+=(sj==="+"?"+ rises":"− falls")+(j<cs.length?"  |"+fmt(cs[j])+"|  ":"");}
+ $("chart1").textContent=t1;
+ // panel
+ var txt="",li="";for(i=0;i<cuts.length-1;i++){var md=(cuts[i]+cuts[i+1])/2,ss=sg(F.dd(md));txt+=ss+(i<iz.length?"  |"+fmt(iz[i])+"|  ":"");
+  li+="<li>"+fmt(cuts[i])+" &lt; "+F.v+" &lt; "+fmt(cuts[i+1])+": f″ "+(ss==="+"?"&gt; 0 → <b>concave up ∪</b> (f′ increasing)":(ss==="−"?"&lt; 0 → <b>concave down ∩</b> (f′ decreasing)":"= 0"))+"</li>";}
+ $("chart").textContent=txt||"no sign change";
+ li+=infl.length?infl.map(function(z){return "<li><b>Point of inflection</b> at "+F.v+" = "+fmt(z)+": f″ changes sign (f = "+fmt(F.f(z))+")</li>";}).join(""):"<li>No point of inflection: f″ never changes sign.</li>";
+ $("conc").innerHTML=li;
+ var cl=cs.length?cs.map(function(z){var dd=F.dd(z);
+  if(Math.abs(dd)<1e-6){var l=sg(F.d(z-1e-2)),r=sg(F.d(z+1e-2)),k=(l==="+"&&r==="−")?"max":((l==="−"&&r==="+")?"min":"neither");
+   return "<li>"+F.v+" = "+fmt(z)+": f″ = 0 → <span class='tag tfdt'>no conclusion</span> → First Derivative Test: f′ "+l+" to "+r+" → <span class='tag "+(k==="max"?"tmax":k==="min"?"tmin":"tnei")+"'>"+(k==="max"?"relative max":k==="min"?"relative min":"neither")+"</span></li>";}
+  return "<li>"+F.v+" = "+fmt(z)+": f′ = 0 and f″ = "+fmt(dd)+(dd<0?" &lt; 0 (∩) → <span class='tag tmax'>relative max</span>":" &gt; 0 (∪) → <span class='tag tmin'>relative min</span>")+" (f = "+fmt(F.f(z))+F.unit+")</li>";}).join(""):"<li>No critical points on this interval.</li>";
+ if(cs.length===1&&Math.abs(F.dd(cs[0]))>1e-6){cl+="<li>Only one critical point on the interval: this relative extremum is also the <b>absolute</b> one.</li>";}
+ $("crit").innerHTML=cl;
+ $("note").textContent="Where is f′? (+ rises, − falls). Where does f′ go? (up → cup ∪, down → cap ∩). f′ fixes the shape of f, not its height.";
+}
+function pick(k){if(!P[k])k="cubic";sel.value=k;draw();}
+sel.onchange=function(){pick(sel.value);history.replaceState(null,"","#"+sel.value);};
+["covF","covD","covDD","lines"].forEach(function(k){$(k).onchange=draw;});
+window.addEventListener("hashchange",function(){pick(location.hash.slice(1));});
+pick(location.hash.slice(1)||"cubic");
+})();
+</script>
+</body>
+</html>

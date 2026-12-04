@@ -1,0 +1,71 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:07.344
+Hi everyone. Class nineteen of AP
+Precalculus, idea one: evaluating a
+
+2
+00:00:07.344 --> 00:00:09.960
+composition, inside first.
+
+3
+00:00:11.167 --> 00:00:17.567
+f of g of x means: put x into g first,
+then put the output of g into f.
+
+4
+00:00:17.917 --> 00:00:24.321
+With a table or a graph, read g first,
+then look for that number among the inputs
+
+5
+00:00:24.321 --> 00:00:24.717
+of f.
+
+6
+00:00:25.067 --> 00:00:31.885
+Careful: f of g of x is not f times g, and
+switching the order usually changes the
+
+7
+00:00:31.885 --> 00:00:32.467
+answer.
+
+8
+00:00:33.667 --> 00:00:40.642
+A Miami forecast gives C of t, the
+temperature in Celsius, t hours after six
+
+9
+00:00:40.642 --> 00:00:45.507
+a m. At t equals four, the table says
+thirty degrees.
+
+10
+00:00:45.857 --> 00:00:52.090
+The function F of x equals one point eight
+x plus thirty two changes Celsius into
+
+11
+00:00:52.090 --> 00:00:52.937
+Fahrenheit.
+
+12
+00:00:53.287 --> 00:00:59.373
+So F of C of four is F of thirty: fifty
+four plus thirty two, eighty six degrees
+
+13
+00:00:59.373 --> 00:01:01.047
+Fahrenheit at ten a m.
+
+14
+00:01:01.397 --> 00:01:07.277
+Careful: do not put the four into F. Four
+is hours, and F needs degrees Celsius.
+
+15
+00:01:08.500 --> 00:01:13.260
+Remember: inside first, and the order
+matters. See you in class!

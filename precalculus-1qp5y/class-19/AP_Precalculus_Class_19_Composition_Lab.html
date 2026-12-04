@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Composition Lab · AP Precalculus Class 19</title>
+<style>
+:root{--navy:#1f3a5f;--blue:#1f4e79;--orange:#c55a11;--gray:#7f7f7f;--bg:#f6f8fb;--card:#fff;--line:#d6dde6;--fg:#1b2533;--muted:#5b6b7d;--ok:#1e7b34;--bad:#b42318;--green:#2e7d32}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--navy);color:#fff;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+header h1{margin:0;font-size:24px}header span{opacity:.85;font-size:15px}
+main{display:grid;grid-template-columns:390px 1fr;gap:16px;padding:16px;max-width:1400px;margin:auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+label{display:block;font-weight:700;margin:10px 0 2px}label small{font-weight:400;color:var(--muted)}
+input[type=text]{width:100%;font-size:17px;padding:5px 7px;border:1px solid var(--line);border-radius:6px}
+input[type=range]{width:100%}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+button{font:600 15px system-ui,sans-serif;border:2px solid var(--navy);background:#fff;color:var(--navy);border-radius:999px;padding:5px 12px;cursor:pointer}
+button:hover{background:#eef3f9}button.on{background:var(--navy);color:#fff}
+.ctx{color:var(--muted);font-size:16px;min-height:22px;margin:4px 0}
+.note{font-size:15px;color:var(--muted)}
+.chain{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:8px 0 4px;font-size:22px}
+.num{font-weight:800;color:var(--orange);min-width:48px;text-align:center}
+.mach{border:3px solid var(--blue);border-radius:12px;padding:6px 12px;color:var(--blue);font-weight:800;background:#eef3f9;font-size:18px;text-align:center}
+.mach small{display:block;font-weight:600;font-size:14px;color:var(--muted)}
+.arrow{font-size:26px;color:#333}
+.res{font-weight:800;font-size:20px;margin-left:6px}
+.row2 .mach{border-color:var(--gray);color:#444;background:#f3f3f3}
+.verdict{font-size:19px;font-weight:800;margin:8px 0}.verdict.good{color:var(--ok)}.verdict.bad{color:var(--bad)}
+.formula{font-size:20px;font-weight:700;color:var(--blue);background:#eef3f9;border:2px solid var(--blue);border-radius:10px;padding:6px 12px;margin:6px 0;display:inline-block}
+canvas{width:100%;display:block;height:330px}
+h3{margin:6px 0 2px;font-size:17px;color:var(--navy)}
+.legend{font-size:15px;color:var(--muted)}.legend b{padding:0 4px}
+</style></head><body>
+<header><h1>Composition Lab</h1><span>AP Precalculus · Class 19 · Topic 2.7 · works offline</span></header>
+<main>
+<section class="card">
+  <label>Presets <small>(the examples of the class)</small></label>
+  <div class="btns" id="presets"></div>
+  <div class="ctx" id="ctx"></div>
+  <label>Inside function <span id="gname">g</span>(x) <small>(acts first; use x, ^, *, /, pi, sqrt())</small></label>
+  <input type="text" id="gtxt">
+  <label>Outside function <span id="fname">f</span>(x) <small>(acts last)</small></label>
+  <input type="text" id="ftxt">
+  <div class="btns"><button id="apply">Update functions</button><button id="swap">Swap the order</button></div>
+  <label>Input x = <span id="xv"></span></label>
+  <input type="range" id="xs" min="-5" max="10" step="1">
+  <p class="note">Inside first: the output of the inside function is the input of the outside function.
+  Build the formula: replace every x in the outside function by the whole inside function, in parentheses.</p>
+</section>
+<section class="card">
+  <h3>The two machines, in this order</h3>
+  <div class="chain" id="row1"></div>
+  <h3>The other order</h3>
+  <div class="chain row2" id="row2"></div>
+  <div class="verdict" id="verdict"></div>
+  <div class="formula" id="formula"></div>
+  <h3>Graphs</h3>
+  <div class="legend"><b style="color:#7f7f7f">— — inside</b><b style="color:#c55a11">— — outside</b><b style="color:#1f4e79">——— composition</b></div>
+  <canvas id="cv"></canvas>
+</section>
+</main>
+<script>
+// a function is {name, txt} (formula) or {name, table:{x:y}} (table); tables show their points
+const PRESETS={
+ machine:{name:"Two machines",ctx:"Concept box: g adds 3, f squares. f(g(2)) = 25 but g(f(2)) = 7.",g:{name:"g",txt:"x+3"},f:{name:"f",txt:"x^2"},x:2,lo:-5,hi:6},
+ forecast:{name:"Forecast °F",ctx:"E1: C(t) is °C t hours after 6 a.m. (table); F(x) = 1.8x + 32. F(C(4)) = F(30) = 86 °F.",g:{name:"C",table:{0:25,2:28,4:30,6:32,8:30}},f:{name:"F",txt:"1.8x+32"},x:4,lo:0,hi:8,step:2,noswap:"C(F(t)) puts hours into F, which needs °C: no meaning."},
+ parking:{name:"Brickell parking",ctx:"P1: g(h) dollars for h hours (table); the app adds 2 dollars: f(d) = d + 2. f(g(3)) = 16.",g:{name:"g",table:{1:6,2:10,3:14,4:18,5:20}},f:{name:"f",txt:"x+2"},x:3,lo:1,hi:5},
+ jacket:{name:"Jacket order",ctx:"B1: d(x) = 0.8x (20% off) first, then c(x) = x − 10 (coupon). c(d(80)) = 54, d(c(80)) = 56.",g:{name:"d",txt:"0.8x"},f:{name:"c",txt:"x-10"},x:80,lo:20,hi:120,step:10},
+ build:{name:"Build the formula",ctx:"Part 2 box: f(g(x)) = (x+3)^2 = x² + 6x + 9, but g(f(x)) = x² + 3.",g:{name:"g",txt:"x+3"},f:{name:"f",txt:"x^2"},x:1,lo:-6,hi:4},
+ ripple:{name:"Ripple area",ctx:"E2: r(t) = 3t feet, A(r) = πr². A(r(t)) = π(3t)² = 9πt²; A(r(2)) = 36π ≈ 113 square feet.",g:{name:"r",txt:"3x"},f:{name:"A",txt:"pi*x^2"},x:2,lo:0,hi:4,noswap:"r(A(t)) puts seconds into A, which needs a radius: no meaning."},
+ ride:{name:"Rideshare tip",ctx:"P2: g(m) = 2m + 3 dollars, f(x) = 1.2x (20% tip on the whole fare). T(10) = 27.6; g(f(10)) = 27.",g:{name:"g",txt:"2x+3"},f:{name:"f",txt:"1.2x"},x:10,lo:0,hi:20},
+ shift:{name:"Food truck shift",ctx:"B2: S(t − 3) = S(g(t)) with g(t) = t − 3: right 3 months. The other order, S(t) − 3, is vertical. (S drawn as a parabola.)",g:{name:"g",txt:"x-3"},f:{name:"S",txt:"x^2"},x:4,lo:-2,hi:7},
+ wages:{name:"Hotel wages (H1)",ctx:"H1: r(d) rooms for d housekeepers (table), w(r) = 15r dollars. w(r(4)) = 360.",g:{name:"r",table:{2:12,4:24,6:36}},f:{name:"w",txt:"15x"},x:4,lo:2,hi:6,step:2},
+ sneakers:{name:"Sneakers (H2)",ctx:"H2: d(x) = 0.75x, c(x) = x − 20. c(d(120)) = 70, d(c(120)) = 75.",g:{name:"d",txt:"0.75x"},f:{name:"c",txt:"x-20"},x:120,lo:40,hi:160,step:10},
+ garden:{name:"Homestead lot (H3)",ctx:"H3: s(x) = x − 4, A(s) = s². A(s(x)) = (x − 4)², not x² − 4.",g:{name:"s",txt:"x-4"},f:{name:"A",txt:"x^2"},x:10,lo:4,hi:14},
+ tax:{name:"Coupon and tax (H4)",ctx:"H4: c(p) = p − 5 before t(p) = 1.07p. t(c(25)) = 21.40; c(t(25)) = 21.75.",g:{name:"c",txt:"x-5"},f:{name:"t",txt:"1.07x"},x:25,lo:5,hi:45,step:5}
+};
+let P, G, F;
+const $=id=>document.getElementById(id);
+function compile(txt){
+  let s=txt.replace(/\s+/g,"").replace(/\^/g,"**").replace(/(\d)(x|\(|pi|sqrt)/g,"$1*$2").replace(/\)(x|\(|\d)/g,")*$1").replace(/x\(/g,"x*(").replace(/pi/g,"Math.PI").replace(/sqrt/g,"Math.sqrt");
+  try{const fn=new Function("x","return "+s);fn(1);return fn}catch(e){return null}
+}
+function mk(def){
+  if(def.table){const T=def.table;return {name:def.name,table:T,ev:x=>(x in T)?T[x]:NaN,txt:null}}
+  const fn=compile(def.txt);return {name:def.name,txt:def.txt,ev:x=>fn?fn(x):NaN}
+}
+function fmt(v){if(!isFinite(v))return "?";const r=Math.round(v*100)/100;return (Math.abs(r)>=1000?r.toLocaleString("en-US"):String(r))}
+function machine(f,label){return `<span class="arrow">→</span><span class="mach">${f.name}<small>${label}</small></span><span class="arrow">→</span>`}
+function lab(f){return f.table?"table":f.name+"(x) = "+f.txt}
+function render(){
+  const x=+$("xs").value; $("xv").textContent=x;
+  const g1=G.ev(x), fg=F.ev(g1), f1=F.ev(x), gf=G.ev(f1);
+  $("row1").innerHTML=`<span class="num">${x}</span>${machine(G,lab(G))}<span class="num">${fmt(g1)}</span>${machine(F,lab(F))}<span class="num">${fmt(fg)}</span><span class="res">${F.name}(${G.name}(${x})) = ${fmt(fg)}</span>`;
+  $("row2").innerHTML=`<span class="num">${x}</span>${machine(F,lab(F))}<span class="num">${fmt(f1)}</span>${machine(G,lab(G))}<span class="num">${fmt(gf)}</span><span class="res">${G.name}(${F.name}(${x})) = ${fmt(gf)}</span>`;
+  const v=$("verdict");
+  if(P&&P.noswap){v.className="verdict bad";v.textContent="Other order: "+P.noswap}
+  else if(!isFinite(fg)||!isFinite(gf)){v.className="verdict bad";v.textContent="A number is not in a table: the composition is not defined there."}
+  else if(Math.abs(fg-gf)<1e-9){v.className="verdict good";v.textContent="Same output for this x (it can happen, but it is the exception)."}
+  else{v.className="verdict bad";v.textContent=`The order matters: ${fmt(fg)} ≠ ${fmt(gf)}.`}
+  $("formula").textContent=(F.txt&&G.txt)?`${F.name}(${G.name}(x)) = ${F.txt.replace(/x/g,"("+G.txt+")")}     ·     ${G.name}(${F.name}(x)) = ${G.txt.replace(/x/g,"("+F.txt+")")}`:"With a table, compose number by number: inside first.";
+  draw(x);
+}
+function draw(x0){
+  const cv=$("cv"),dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;
+  const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+  const lo=+$("xs").min, hi=+$("xs").max, xs=[];for(let i=0;i<=200;i++)xs.push(lo+(hi-lo)*i/200);
+  const curves=[[G,"#7f7f7f",[6,4]],[F,"#c55a11",[6,4]],[{ev:x=>F.ev(G.ev(x)),table:G.table},"#1f4e79",[]]];
+  let ys=[];curves.forEach(([f])=>{(f.table?Object.keys(f.table).map(Number):xs).forEach(x=>{const y=f.ev(x);if(isFinite(y))ys.push(y)})});
+  let ymin=Math.min(0,...ys),ymax=Math.max(1,...ys);const pad=(ymax-ymin)*0.08;ymin-=pad;ymax+=pad;
+  const L=48,R=12,T=10,B=28,X=x=>L+(x-lo)/(hi-lo)*(W-L-R),Y=y=>T+(ymax-y)/(ymax-ymin)*(H-T-B);
+  c.strokeStyle="#d6d6d6";c.lineWidth=1;c.font="13px system-ui";c.fillStyle="#555";
+  const stepx=niceStep((hi-lo)/10),stepy=niceStep((ymax-ymin)/7);
+  for(let x=Math.ceil(lo/stepx)*stepx;x<=hi+1e-9;x+=stepx){c.beginPath();c.moveTo(X(x),T);c.lineTo(X(x),H-B);c.stroke();c.fillText(fmt(x),X(x)-8,H-8)}
+  for(let y=Math.ceil(ymin/stepy)*stepy;y<=ymax;y+=stepy){c.beginPath();c.moveTo(L,Y(y));c.lineTo(W-R,Y(y));c.stroke();c.fillText(fmt(y),4,Y(y)+4)}
+  c.strokeStyle="#000";c.lineWidth=1.3;if(ymin<0&&ymax>0){c.beginPath();c.moveTo(L,Y(0));c.lineTo(W-R,Y(0));c.stroke()}
+  if(lo<0&&hi>0){c.beginPath();c.moveTo(X(0),T);c.lineTo(X(0),H-B);c.stroke()}
+  curves.forEach(([f,col,dash])=>{
+    c.strokeStyle=col;c.fillStyle=col;c.lineWidth=dash.length?2:3;c.setLineDash(dash);
+    if(f.table){Object.keys(f.table).map(Number).forEach(x=>{const y=f.ev(x);if(isFinite(y)){c.beginPath();c.arc(X(x),Y(y),5,0,7);c.fill()}})}
+    else{c.beginPath();let on=false;xs.forEach(x=>{const y=f.ev(x);if(!isFinite(y)){on=false;return}on?c.lineTo(X(x),Y(y)):c.moveTo(X(x),Y(y));on=true});c.stroke()}
+    c.setLineDash([]);
+  });
+  const yv=F.ev(G.ev(x0));if(isFinite(yv)){c.fillStyle="#1f4e79";c.beginPath();c.arc(X(x0),Y(yv),7,0,7);c.fill();c.fillText(`(${x0}, ${fmt(yv)})`,X(x0)+9,Y(yv)-9)}
+}
+function niceStep(s){const p=Math.pow(10,Math.floor(Math.log10(s))),m=s/p;return (m<1.5?1:m<3?2:m<7?5:10)*p}
+function load(key){
+  P=PRESETS[key];G=mk(P.g);F=mk(P.f);
+  $("ctx").textContent=P.ctx;$("gname").textContent=G.name;$("fname").textContent=F.name;
+  $("gtxt").value=G.table?"table: "+Object.entries(G.table).map(([a,b])=>a+"→"+b).join(", "):G.txt;$("gtxt").disabled=!!G.table;
+  $("ftxt").value=F.txt;
+  const s=$("xs");s.min=P.lo;s.max=P.hi;s.step=P.step||1;s.value=P.x;
+  document.querySelectorAll("#presets button").forEach(b=>b.classList.toggle("on",b.dataset.k===key));
+  history.replaceState(null,"","#"+key);render();
+}
+Object.entries(PRESETS).forEach(([k,p])=>{const b=document.createElement("button");b.textContent=p.name;b.dataset.k=k;b.onclick=()=>load(k);$("presets").appendChild(b)});
+$("xs").oninput=render;
+$("apply").onclick=()=>{if(!G.table)G=mk({name:G.name,txt:$("gtxt").value});F=mk({name:F.name,txt:$("ftxt").value});P=Object.assign({},P,{noswap:null});render()};
+$("swap").onclick=()=>{if(G.table||F.table)return;const t=G;G=F;F=t;$("gname").textContent=G.name;$("fname").textContent=F.name;$("gtxt").value=G.txt;$("ftxt").value=F.txt;P=Object.assign({},P,{noswap:null});render()};
+window.onresize=render;
+window.onhashchange=()=>{const k=location.hash.slice(1);if(k in PRESETS&&(!P||PRESETS[k]!==P))load(k)};
+load((location.hash.slice(1) in PRESETS)?location.hash.slice(1):"machine");
+</script>
+</body></html>
