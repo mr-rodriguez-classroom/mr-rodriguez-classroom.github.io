@@ -1,0 +1,80 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:06.477
+Hi everyone. Class twenty of AP
+Precalculus, idea one: an inverse function
+
+2
+00:00:06.477 --> 00:00:08.120
+undoes the function.
+
+3
+00:00:09.333 --> 00:00:18.670
+If f sends a to b, its inverse, f inverse,
+sends b back to a. Inputs and outputs
+
+4
+00:00:18.670 --> 00:00:19.253
+swap.
+
+5
+00:00:19.603 --> 00:00:25.560
+On a graph, swap the coordinates of every
+point. The graph of f inverse is the
+
+6
+00:00:25.560 --> 00:00:28.843
+mirror image of f over the line y equals
+x.
+
+7
+00:00:29.193 --> 00:00:35.980
+Careful: f inverse of x is not one over f
+of x. The minus one is a name, not an
+
+8
+00:00:35.980 --> 00:00:36.753
+exponent.
+
+9
+00:00:37.967 --> 00:00:43.683
+A Miami Beach garage charges p of h
+dollars for h hours. Three hours cost ten
+
+10
+00:00:43.683 --> 00:00:46.207
+dollars, so p of three equals ten.
+
+11
+00:00:46.557 --> 00:00:53.211
+The inverse answers backwards: how many
+hours for ten dollars? Look for ten among
+
+12
+00:00:53.211 --> 00:00:57.237
+the outputs. p inverse of ten equals three
+hours.
+
+13
+00:00:57.587 --> 00:01:02.507
+There and back: p of two is seven, and p
+inverse of seven is two again.
+
+14
+00:01:02.857 --> 00:01:10.916
+Careful: p inverse of ten is not one
+tenth. Look for ten among the dollars, not
+
+15
+00:01:10.916 --> 00:01:11.937
+the hours.
+
+16
+00:01:13.167 --> 00:01:19.575
+Remember: the inverse swaps inputs and
+outputs, and it is not one over f. See you
+
+17
+00:01:19.575 --> 00:01:20.287
+in class!

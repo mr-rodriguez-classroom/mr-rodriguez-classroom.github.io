@@ -1,0 +1,85 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:06.400
+Hi everyone. Class twenty of AP
+Precalculus, idea two: the formula of an
+
+2
+00:00:06.400 --> 00:00:09.400
+inverse, and when an inverse exists.
+
+3
+00:00:10.600 --> 00:00:16.589
+To find the formula of f inverse, list
+what f does to x, then undo each step in
+
+4
+00:00:16.589 --> 00:00:20.000
+reverse order. The last step is undone
+first.
+
+5
+00:00:20.350 --> 00:00:27.477
+But a function has an inverse only if it
+is one-to-one: every output comes from
+
+6
+00:00:27.477 --> 00:00:28.830
+just one input.
+
+7
+00:00:29.180 --> 00:00:35.279
+x squared gives four at two and at
+negative two, so we keep only x at least
+
+8
+00:00:35.279 --> 00:00:39.020
+zero, and the inverse is the square root
+of x.
+
+9
+00:00:40.233 --> 00:00:46.203
+A Miami weather app changes Celsius into
+Fahrenheit with F of x equals one point
+
+10
+00:00:46.203 --> 00:00:47.993
+eight x plus thirty two.
+
+11
+00:00:48.343 --> 00:00:53.852
+F multiplies by one point eight, then adds
+thirty two. So the inverse first subtracts
+
+12
+00:00:53.852 --> 00:00:56.703
+thirty two, then divides by one point
+eight.
+
+13
+00:00:57.053 --> 00:01:02.013
+Eighty six degrees Fahrenheit: eighty six
+minus thirty two is fifty four, divided by
+
+14
+00:01:02.013 --> 00:01:04.493
+one point eight is thirty degrees Celsius.
+
+15
+00:01:04.843 --> 00:01:10.672
+Careful: dividing first is wrong. Undo the
+plus thirty two before the times one point
+
+16
+00:01:10.672 --> 00:01:11.083
+eight.
+
+17
+00:01:12.300 --> 00:01:18.836
+Remember: undo in reverse order, and only
+a one-to-one function has an inverse. See
+
+18
+00:01:18.836 --> 00:01:19.860
+you in class!

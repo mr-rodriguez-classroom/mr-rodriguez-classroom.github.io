@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inverse Lab · AP Precalculus Class 20</title>
+<style>
+:root{--navy:#1f3a5f;--blue:#1f4e79;--orange:#c55a11;--gray:#7f7f7f;--bg:#f6f8fb;--card:#fff;--line:#d6dde6;--fg:#1b2533;--muted:#5b6b7d;--ok:#1e7b34;--bad:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--navy);color:#fff;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+header h1{margin:0;font-size:24px}header span{opacity:.85;font-size:15px}
+main{display:grid;grid-template-columns:400px 1fr;gap:16px;padding:16px;max-width:1400px;margin:auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+label{display:block;font-weight:700;margin:10px 0 2px}label small{font-weight:400;color:var(--muted)}
+input[type=text]{width:100%;font-size:17px;padding:5px 7px;border:1px solid var(--line);border-radius:6px}
+input[type=range]{width:100%}
+.row{display:flex;gap:8px}.row>div{flex:1}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+button{font:600 15px system-ui,sans-serif;border:2px solid var(--navy);background:#fff;color:var(--navy);border-radius:999px;padding:5px 12px;cursor:pointer}
+button:hover{background:#eef3f9}button.on{background:var(--navy);color:#fff}
+.ctx{color:var(--muted);font-size:16px;min-height:22px;margin:4px 0}
+.note{font-size:15px;color:var(--muted)}
+.trip{font-size:21px;margin:6px 0;line-height:1.6}.trip b{color:var(--orange)}
+.verdict{font-size:19px;font-weight:800;margin:8px 0}.verdict.good{color:var(--ok)}.verdict.bad{color:var(--bad)}
+.formula{font-size:19px;font-weight:700;color:var(--blue);background:#eef3f9;border:2px solid var(--blue);border-radius:10px;padding:6px 12px;margin:6px 0;display:inline-block}
+canvas{width:100%;display:block;height:460px;touch-action:none}
+table{border-collapse:collapse;font-size:16px;margin:6px 0}td,th{border:1px solid var(--line);padding:3px 9px;text-align:center}
+th{background:#eef3f9;color:var(--navy)}td.inv{color:var(--orange);font-weight:700}
+.legend{font-size:15px;color:var(--muted)}.legend b{padding:0 4px}
+</style></head><body>
+<header><h1>Inverse Lab</h1><span>AP Precalculus · Class 20 · Topic 2.8 · works offline</span></header>
+<main>
+<section class="card">
+  <label>Presets <small>(the examples of the class)</small></label>
+  <div class="btns" id="presets"></div>
+  <div class="ctx" id="ctx"></div>
+  <label>Function f(x) <small>(use x, ^, *, /, pi, sqrt(), cbrt())</small></label>
+  <input type="text" id="ftxt">
+  <div class="row"><div><label>Domain from</label><input type="text" id="dlo"></div><div><label>to</label><input type="text" id="dhi"></div></div>
+  <div class="btns"><button id="apply">Update f</button><button id="half">Keep only x ≥ 0</button><button id="pts">Points only</button></div>
+  <label>Input a = <span id="av"></span> <small>(there and back)</small></label>
+  <input type="range" id="as" min="0" max="100" step="1">
+  <div class="trip" id="trip"></div>
+  <label>Horizontal line y = <span id="kv"></span> <small>(one-to-one test)</small></label>
+  <input type="range" id="ks" min="0" max="100" step="1">
+  <div class="verdict" id="verdict"></div>
+  <div id="invf"></div>
+  <p class="note">If f(a) = b, then f⁻¹(b) = a. The graph of f⁻¹ is the mirror image of f over y = x. f⁻¹(x) is not 1/f(x).</p>
+</section>
+<section class="card">
+  <canvas id="cv"></canvas>
+  <div class="legend"><b style="color:#1f4e79">━ f</b><b style="color:#c55a11">━ f⁻¹ (swap every point)</b><b style="color:#7f7f7f">┅ y = x</b><b style="color:#b42318">┅ horizontal line</b></div>
+  <div id="tbl"></div>
+</section>
+</main>
+<script>
+const P={
+ undo:{n:"f(x) = 2x + 1",f:"2*x+1",lo:-1,hi:3,ctx:"New idea box: f(x) = 2x + 1. Points (0,1), (1,3), (2,5) become (1,0), (3,1), (5,2).",inv:"f⁻¹(x) = (x − 1)/2",a:3},
+ parking:{n:"Parking p(h)",f:"3*x+1",lo:1,hi:5,pts:1,step:1,ctx:"E1 · Miami Beach garage: p(h) dollars for h hours. p(3) = 10, so p⁻¹(10) = 3 hours.",inv:"p⁻¹: dollars in, hours out",a:3},
+ elevator:{n:"Elevator h(t)",f:"12*x",lo:0,hi:5,ctx:"P1 · Brickell elevator: the point (4, 48) on h becomes (48, 4) on h⁻¹.",inv:"h⁻¹(48) = 4 seconds",a:4},
+ croquetas:{n:"Croquetas f(x)",f:"2*x",lo:0,hi:6,pts:1,step:1,ctx:"B1 · Hialeah ventanita: f(x) = 2x dollars. f⁻¹(8) = 4 croquetas, not 1/8.",inv:"f⁻¹(x) = x/2",a:4},
+ fahrenheit:{n:"Fahrenheit F(x)",f:"1.8*x+32",lo:0,hi:100,ctx:"E2 · F(x) = 1.8x + 32 (°C → °F). Undo in reverse order: subtract 32, then divide by 1.8.",inv:"F⁻¹(x) = (x − 32)/1.8 · F⁻¹(86) = 30",a:30},
+ coconut:{n:"Coconut h(t)",f:"64-16*x^2",lo:-2,hi:2,ctx:"P2 · h(t) = 64 − 16t². On −2 ≤ t ≤ 2 the line y = 48 cuts it twice: keep t ≥ 0.",inv:"h⁻¹(x) = √(64 − x)/4 on 0 ≤ t ≤ 2",a:1,k:48},
+ forecast:{n:"Forecast C(t)",tab:[[0,25],[2,28],[4,30],[6,32],[8,30]],ctx:"B2 · Class 19 forecast: 30 °C at t = 4 AND t = 8, so C has no inverse on the whole day.",inv:"Restrict to 0 ≤ t ≤ 6: then C⁻¹(30) = 4",a:4,k:30},
+ square:{n:"x² (restrict)",f:"x^2",lo:-3,hi:3,ctx:"Box Part 2: f(−2) = f(2) = 4. Keep only x ≥ 0 and the inverse is √x.",inv:"On x ≥ 0: f⁻¹(x) = √x",a:2,k:4},
+ cube:{n:"x³ − 8",f:"x^3-8",lo:-1,hi:3,ctx:"Box Part 2: swap x and y and solve: f⁻¹(x) = ∛(x + 8). f(2) = 0, f⁻¹(0) = 2.",inv:"f⁻¹(x) = ∛(x + 8)",a:2},
+ library:{n:"Library fine (H1)",tab:[[1,2],[2,3.5],[3,5],[4,6.5]],ctx:"H1 · fine f(d) dollars for d days late. f(3) = 5, so f⁻¹(5) = 3 days.",inv:"f⁻¹: dollars in, days out",a:3},
+ mango:{n:"Mangoes (H2)",tab:[[1,3],[2,6],[4,12]],ctx:"H2 · (1, 3), (2, 6), (4, 12) on g become (3, 1), (6, 2), (12, 4) on g⁻¹.",inv:"g⁻¹(12) = 4 pounds",a:4},
+ brightline:{n:"Brightline (H3)",f:"0.5*x+10",lo:0,hi:40,ctx:"H3 · C(m) = 0.5m + 10. Undo: subtract 10, then divide by 0.5.",inv:"C⁻¹(x) = 2x − 20",a:20},
+ splash:{n:"Splash pad (H4)",f:"pi*x^2",lo:-4,hi:4,ctx:"H4 · A(r) = πr². A(2) = A(−2) = 4π: keep r ≥ 0. A⁻¹(x) = √(x/π).",inv:"On r ≥ 0: A⁻¹(x) = √(x/π)",a:2,k:4*Math.PI}
+};
+let S={f:null,lo:0,hi:1,tab:null,pts:false,step:0,key:"undo",inv:""};
+const $=id=>document.getElementById(id);
+function compile(t){
+  const s=t.replace(/\s+/g,"").replace(/\^/g,"**").replace(/(\d)(x|pi|\()/g,"$1*$2").replace(/\)(x|\d|\()/g,")*$1")
+   .replace(/\bpi\b/g,"Math.PI").replace(/sqrt\(/g,"Math.sqrt(").replace(/cbrt\(/g,"Math.cbrt(");
+  if(/[^0-9x+\-*/().,MathPIsqrtcb ]/.test(s)) throw new Error("bad");
+  const fn=new Function("x","return ("+s+");"); fn(1); return fn;
+}
+function samples(){
+  if(S.tab) return S.tab.slice();
+  const out=[]; if(S.pts){for(let x=S.lo;x<=S.hi+1e-9;x+=S.step) out.push([x,S.f(x)]);return out;}
+  const N=240;for(let i=0;i<=N;i++){const x=S.lo+(S.hi-S.lo)*i/N;const y=S.f(x);if(isFinite(y))out.push([x,y]);}return out;
+}
+function fval(a){ if(S.tab){const r=S.tab.find(p=>Math.abs(p[0]-a)<1e-9);return r?r[1]:NaN;} return S.f(a); }
+function aRange(){ if(S.tab) return S.tab.map(p=>p[0]); if(S.pts){const a=[];for(let x=S.lo;x<=S.hi+1e-9;x+=S.step)a.push(+x.toFixed(6));return a;}
+  const a=[];const n=Math.max(20,Math.min(400,Math.round((S.hi-S.lo)*20)));for(let i=0;i<=n;i++)a.push(S.lo+(S.hi-S.lo)*i/n);return a; }
+function fmt(v){ if(!isFinite(v))return "—"; const r=Math.round(v*100)/100; return (Math.abs(r)<1e-9?0:r).toString().replace("-","−"); }
+function load(key){
+  const p=P[key]; S.key=key; S.inv=p.inv||""; S.tab=p.tab?p.tab.slice():null; S.pts=!!p.pts; S.step=p.step||1;
+  $("ctx").textContent=p.ctx;
+  if(p.tab){$("ftxt").value="(table)";$("dlo").value=p.tab[0][0];$("dhi").value=p.tab[p.tab.length-1][0];S.f=null;S.lo=p.tab[0][0];S.hi=p.tab[p.tab.length-1][0];}
+  else{$("ftxt").value=p.f;$("dlo").value=p.lo;$("dhi").value=p.hi;S.f=compile(p.f);S.lo=p.lo;S.hi=p.hi;}
+  document.querySelectorAll("#presets button").forEach(b=>b.classList.toggle("on",b.dataset.k===key));
+  setA(p.a); setK(p.k!==undefined?p.k:fval(p.a)); draw();
+}
+let A=0,K=0;
+function setA(a){const r=aRange();let best=0;r.forEach((v,i)=>{if(Math.abs(v-a)<Math.abs(r[best]-a))best=i;});$("as").max=r.length-1;$("as").value=best;A=r[best];}
+function bounds(){const s=samples();let ys=s.map(p=>p[1]),xs=s.map(p=>p[0]);let lo=Math.min(0,...xs,...ys),hi=Math.max(0,...xs,...ys);const pad=(hi-lo)*0.08||1;return [lo-pad,hi+pad];}
+function setK(k){const [lo,hi]=bounds();$("ks").value=Math.round(100*(k-lo)/(hi-lo));K=k;}
+function niceStep(r){const raw=r/10,p=Math.pow(10,Math.floor(Math.log10(raw)));for(const m of [1,2,5,10])if(raw<=m*p)return m*p;return 10*p;}
+function draw(){
+  const cv=$("cv"),dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;
+  const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+  const [lo,hi]=bounds();const side=Math.min(W,H)-50,ox=(W-side)/2+20,oy=(H-side)/2;
+  const X=v=>ox+(v-lo)/(hi-lo)*side,Y=v=>oy+side-(v-lo)/(hi-lo)*side;
+  const st=niceStep(hi-lo);c.font="13px system-ui";c.fillStyle="#5b6b7d";
+  for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st){c.strokeStyle="#e3e8ef";c.lineWidth=1;c.beginPath();c.moveTo(X(v),Y(lo));c.lineTo(X(v),Y(hi));c.moveTo(X(lo),Y(v));c.lineTo(X(hi),Y(v));c.stroke();
+    if(Math.abs(v)>1e-9){c.textAlign="center";c.fillText(fmt(v),X(v),Y(0)+15);c.textAlign="right";c.fillText(fmt(v),X(0)-4,Y(v)+4);}}
+  c.strokeStyle="#333";c.lineWidth=1.4;c.beginPath();c.moveTo(X(lo),Y(0));c.lineTo(X(hi),Y(0));c.moveTo(X(0),Y(lo));c.lineTo(X(0),Y(hi));c.stroke();
+  c.setLineDash([7,6]);c.strokeStyle="#7f7f7f";c.beginPath();c.moveTo(X(lo),Y(lo));c.lineTo(X(hi),Y(hi));c.stroke();c.setLineDash([]);
+  c.fillStyle="#7f7f7f";c.textAlign="left";c.fillText("y = x",X(hi)-48,Y(hi)+52);
+  const s=samples(),dots=S.tab||S.pts;
+  const plot=(pairs,col,sw)=>{c.strokeStyle=col;c.fillStyle=col;c.lineWidth=3;
+    if(dots){pairs.forEach(p=>{const q=sw?[p[1],p[0]]:p;c.beginPath();if(sw)c.rect(X(q[0])-5,Y(q[1])-5,10,10);else c.arc(X(q[0]),Y(q[1]),5.5,0,7);c.fill();});}
+    else{c.beginPath();pairs.forEach((p,i)=>{const q=sw?[p[1],p[0]]:p;i?c.lineTo(X(q[0]),Y(q[1])):c.moveTo(X(q[0]),Y(q[1]));});c.stroke();}};
+  plot(s,"#1f4e79",false);plot(s,"#c55a11",true);
+  // there and back
+  const b=fval(A);
+  if(isFinite(b)){c.setLineDash([3,4]);c.strokeStyle="#999";c.lineWidth=1.2;c.beginPath();c.moveTo(X(A),Y(b));c.lineTo(X(b),Y(A));c.stroke();c.setLineDash([]);
+    c.fillStyle="#1f4e79";c.beginPath();c.arc(X(A),Y(b),7,0,7);c.fill();c.fillStyle="#c55a11";c.beginPath();c.rect(X(b)-6,Y(A)-6,12,12);c.fill();
+    c.font="bold 14px system-ui";c.fillStyle="#1f4e79";c.textAlign="left";c.fillText("("+fmt(A)+", "+fmt(b)+")",X(A)+9,Y(b)-8);
+    c.fillStyle="#c55a11";c.fillText("("+fmt(b)+", "+fmt(A)+")",X(b)+9,Y(A)+18);
+    const oto0=oneToOne(),others=crossings(b).filter(x=>Math.abs(x-A)>1e-6);
+    $("trip").innerHTML=(oto0||!others.length)?
+      "f(<b>"+fmt(A)+"</b>) = <b>"+fmt(b)+"</b> &nbsp;⇒&nbsp; f⁻¹(<b>"+fmt(b)+"</b>) = <b>"+fmt(A)+"</b><br><span class='note'>There and back: f⁻¹(f("+fmt(A)+")) = "+fmt(A)+" · and f⁻¹("+fmt(b)+") is not 1/"+fmt(b)+" = "+fmt(1/b)+"</span>":
+      "f(<b>"+fmt(A)+"</b>) = <b>"+fmt(b)+"</b>, but also f(<b>"+others.map(fmt).join(", ")+"</b>) = <b>"+fmt(b)+"</b><br><span class='note'>So f⁻¹("+fmt(b)+") has no single answer: restrict the domain.</span>";}
+  // horizontal line test
+  c.setLineDash([6,5]);c.strokeStyle="#b42318";c.lineWidth=2;c.beginPath();c.moveTo(X(lo),Y(K));c.lineTo(X(hi),Y(K));c.stroke();c.setLineDash([]);
+  const hits=crossings(K);hits.forEach(x=>{c.fillStyle="#b42318";c.beginPath();c.arc(X(x),Y(K),6,0,7);c.fill();});
+  $("kv").textContent=fmt(K);$("av").textContent=fmt(A);
+  const oto=oneToOne();
+  $("verdict").className="verdict "+(oto?"good":"bad");
+  $("verdict").textContent=(hits.length>1?"y = "+fmt(K)+" is hit "+hits.length+" times (x = "+hits.map(fmt).join(", ")+"). ":"")+(oto?"One-to-one on this domain: f has an inverse.":"NOT one-to-one on this domain: no inverse. Restrict the domain.");
+  $("invf").innerHTML=S.inv?'<span class="formula">'+S.inv+'</span>':"";
+  // table
+  const tp=S.tab||(S.pts?s:tableX().map(x=>[x,S.f(x)]));
+  $("tbl").innerHTML="<table><tr><th>x</th>"+tp.map(p=>"<td>"+fmt(p[0])+"</td>").join("")+"</tr><tr><th>f(x)</th>"+tp.map(p=>"<td>"+fmt(p[1])+"</td>").join("")+
+   "</tr><tr><th>f⁻¹: input</th>"+tp.map(p=>"<td class='inv'>"+fmt(p[1])+"</td>").join("")+"</tr><tr><th>f⁻¹: output</th>"+tp.map(p=>"<td class='inv'>"+fmt(p[0])+"</td>").join("")+"</tr></table>";
+}
+function tableX(){const r=S.hi-S.lo;let st=[0.5,1,2,5,10,20,25,50].find(v=>r/v<=8)||100;const out=[];for(let x=Math.ceil(S.lo/st)*st;x<=S.hi+1e-9;x+=st)out.push(+x.toFixed(6));return out;}
+function crossings(k){const s=samples(),out=[];
+  if(S.tab||S.pts){s.forEach(p=>{if(Math.abs(p[1]-k)<1e-9)out.push(p[0]);});return out;}
+  for(let i=1;i<s.length;i++){const [x0,y0]=s[i-1],[x1,y1]=s[i];if(Math.abs(y0-k)<1e-9&&(i===1||Math.abs(s[i-2][1]-k)>1e-9))out.push(x0);
+    else if((y0-k)*(y1-k)<0)out.push(x0+(k-y0)*(x1-x0)/(y1-y0));}
+  if(Math.abs(s[s.length-1][1]-k)<1e-9)out.push(s[s.length-1][0]);
+  return out.filter((v,i,a)=>i===0||Math.abs(v-a[i-1])>(S.hi-S.lo)/200);}
+function oneToOne(){const s=samples();const ys=s.map(p=>p[1]);
+  if(S.tab||S.pts)return new Set(ys.map(v=>v.toFixed(6))).size===ys.length;
+  let sgn=0;for(let i=1;i<ys.length;i++){const d=ys[i]-ys[i-1];if(Math.abs(d)<1e-12)continue;const g=Math.sign(d);if(sgn&&g!==sgn)return false;sgn=g;}return true;}
+// UI
+const pb=$("presets");Object.keys(P).forEach(k=>{const b=document.createElement("button");b.textContent=P[k].n;b.dataset.k=k;b.onclick=()=>{location.hash=k;};pb.appendChild(b);});
+$("apply").onclick=()=>{try{S.tab=null;S.f=compile($("ftxt").value);S.lo=parseFloat($("dlo").value);S.hi=parseFloat($("dhi").value);if(!(S.hi>S.lo))throw 0;S.inv="";$("ctx").textContent="Your own function.";setA(A);setK(K);draw();}catch(e){$("ctx").textContent="Could not read that function or domain.";}};
+$("half").onclick=()=>{if(S.tab){S.tab=S.tab.filter(p=>p[0]<=6);$("ctx").textContent="Kept 0 ≤ t ≤ 6: now each output comes from one input.";}else{S.lo=Math.max(0,S.lo);$("dlo").value=S.lo;}setA(A);draw();};
+$("pts").onclick=()=>{if(!S.tab){S.pts=!S.pts;S.step=Math.max(1,Math.round((S.hi-S.lo)/6));$("pts").classList.toggle("on",S.pts);}setA(A);draw();};
+$("as").oninput=e=>{A=aRange()[+e.target.value];draw();};
+$("ks").oninput=e=>{const [lo,hi]=bounds();K=lo+(hi-lo)*(+e.target.value)/100;draw();};
+window.addEventListener("hashchange",()=>{const k=location.hash.slice(1);if(P[k])load(k);});
+window.addEventListener("resize",draw);
+load(P[location.hash.slice(1)]?location.hash.slice(1):"undo");
+</script></body></html>
