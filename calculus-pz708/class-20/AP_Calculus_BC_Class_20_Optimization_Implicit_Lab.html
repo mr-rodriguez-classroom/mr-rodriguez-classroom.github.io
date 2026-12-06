@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optimization &amp; Implicit Curves Lab · AP Calculus BC Class 20</title>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2430;--muted:#5b6675;--line:#d5dbe4;--main:#1f4e79;--aux:#c55a11;--good:#1b7f3b;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 16px;background:var(--main);color:#fff}
+header h1{margin:0;font-size:22px}
+header .sub{font-size:14px;opacity:.9}
+.tabs{display:flex;gap:8px;padding:10px 14px 0}
+.tabs button{font-size:16px;padding:8px 14px;border-radius:8px 8px 0 0;border:1px solid var(--line);background:#e9eef5;cursor:pointer}
+.tabs button.on{background:#fff;border-bottom-color:#fff;font-weight:700;color:var(--main)}
+main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:14px;padding:0 14px 14px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+canvas{width:100%;height:auto;display:block;border-radius:8px;background:#fff}
+label{display:block;font-weight:700;margin:10px 0 4px}
+select{width:100%;font-size:15px;padding:6px;border-radius:6px;border:1px solid var(--line)}
+input[type=range]{width:100%}
+.note{font-size:14px;color:var(--muted);margin-top:6px}
+.big{font-family:ui-monospace,Consolas,monospace;font-size:17px;background:#f2f5f9;border-radius:6px;padding:6px 8px;margin-top:6px}
+.btn{font-size:15px;padding:7px 12px;border-radius:7px;border:1px solid var(--main);background:var(--main);color:#fff;cursor:pointer;margin:8px 6px 0 0}
+.btn.alt{background:#fff;color:var(--main)}
+table{border-collapse:collapse;margin-top:8px;font-size:15px}
+td,th{border:1px solid var(--line);padding:4px 10px;text-align:center}
+.win{background:#e6f4ea;font-weight:700}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;color:#fff;font-size:13px;font-weight:700}
+.up{background:var(--good)}.down{background:var(--bad)}.zero{background:#7f7f7f}
+.ans{background:#fff7e6;border:1px solid #f0c36d;border-radius:8px;padding:8px;font-size:15px;margin-top:8px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>Optimization &amp; Implicit Curves Lab</h1>
+  <span class="sub">AP Calculus BC · Class 20 · 5.10–5.11 optimization · 5.12 implicit relations</span>
+</header>
+<div class="tabs"><button id="tabO" class="on">Optimization</button><button id="tabI">Implicit curves</button></div>
+
+<main id="modeO">
+  <div class="card">
+    <canvas id="cS" width="900" height="300"></canvas>
+    <canvas id="cG" width="900" height="300" style="margin-top:6px"></canvas>
+    <div class="note">Top: the shape for the current value. Bottom: the quantity as a function of one variable; the orange line is the tangent (slope = Q′).</div>
+  </div>
+  <div class="card">
+    <label for="selO">Problem</label>
+    <select id="selO"></select>
+    <div class="note" id="storyO"></div>
+    <label for="rng" id="rngLab">x</label>
+    <input type="range" id="rng" min="0" max="1000" value="250">
+    <div class="big" id="readO"></div>
+    <button class="btn" id="bestO">Show the candidates</button><button class="btn alt" id="hideO">Hide</button>
+    <div id="candO" class="hide"></div>
+  </div>
+</main>
+
+<main id="modeI" class="hide">
+  <div class="card">
+    <canvas id="cI" width="900" height="620"></canvas>
+    <div class="note">Drag the slider to move the point around the curve. The orange line is the tangent; its slope is dy/dx.</div>
+  </div>
+  <div class="card">
+    <label for="selI">Curve</label>
+    <select id="selI"></select>
+    <div class="big" id="eqI"></div>
+    <label for="rngI">Move the point</label>
+    <input type="range" id="rngI" min="0" max="1000" value="120">
+    <div class="big" id="readI"></div>
+    <button class="btn" id="hBtn">Show horizontal tangents</button><button class="btn" id="vBtn" style="background:var(--aux);border-color:var(--aux)">Show vertical tangents</button>
+    <div id="ansI" class="ans hide"></div>
+  </div>
+</main>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var MAIN="#1f4e79",AUX="#c55a11",GOOD="#1b7f3b",GRID="#e3e8ef",MUTED="#5b6675";
+function fmt(v,d){if(!isFinite(v))return "undefined";var r=Math.round(v*Math.pow(10,d))/Math.pow(10,d);if(Math.abs(r)<1e-9)r=0;return r.toLocaleString("en-US",{maximumFractionDigits:d});}
+
+/* ------------------------------------------------ optimization problems */
+var OPT={
+ fence:{name:"Rectangle with perimeter 20 m (box 5.10)",story:"Perimeter 20 m: y = 10 − x. Quantity: area A(x) = x(10 − x).",v:"x (m)",a:0,b:10,
+   f:function(x){return x*(10-x);},d:function(x){return 10-2*x;},q:"A",u:"square meters",crit:[5],kind:"max",shape:"rect",
+   other:function(x){return 10-x;},ans:"Maximum area 25 square meters, with a 5 m by 5 m square (Candidates Test: A(0) = 0, A(5) = 25, A(10) = 0)."},
+ dogrun:{name:"E17 · Dog run against a wall (60 ft of fence)",story:"Three sides: y = 60 − 2x. Quantity: area A(x) = x(60 − 2x).",v:"x (ft)",a:0,b:30,
+   f:function(x){return x*(60-2*x);},d:function(x){return 60-4*x;},q:"A",u:"square feet",crit:[15],kind:"max",shape:"wall",
+   other:function(x){return 60-2*x;},ans:"Maximum area 450 square feet, with a 15 ft by 30 ft run (A(0) = 0, A(15) = 450, A(30) = 0)."},
+ box:{name:"E18 · Pastelito box from a 12 by 12 sheet",story:"Cut squares of side x: V(x) = x(12 − 2x)².",v:"x (in)",a:0,b:6,
+   f:function(x){return x*(12-2*x)*(12-2*x);},d:function(x){return (12-2*x)*(12-6*x);},q:"V",u:"cubic inches",crit:[2],kind:"max",shape:"box",
+   ans:"Maximum volume 128 cubic inches with 2-inch squares: an 8 by 8 by 2 in box (V(0) = 0, V(2) = 128, V(6) = 0)."},
+ can:{name:"P17 · Juice can holding 355 cm³",story:"h = 355/(πr²), so S(r) = 2πr² + 710/r (aluminum).",v:"r (cm)",a:1.5,b:8,open:true,
+   f:function(r){return 2*Math.PI*r*r+710/r;},d:function(r){return 4*Math.PI*r-710/(r*r);},q:"S",u:"square cm",crit:[Math.cbrt(710/(4*Math.PI))],kind:"min",shape:"can",
+   ans:"Only one critical point, r ≈ 3.84 cm (h ≈ 7.67 cm, twice the radius); S′ goes from − to +, so the least aluminum is about 278 square cm."},
+ shirts:{name:"P18 · Average cost per T-shirt",story:"A(x) = 0.01x + 4 + 100/x dollars per shirt, x > 0.",v:"x (shirts)",a:20,b:400,open:true,
+   f:function(x){return 0.01*x+4+100/x;},d:function(x){return 0.01-100/(x*x);},q:"A",u:"dollars per shirt",crit:[100],kind:"min",shape:"none",
+   ans:"Only one critical point, x = 100; A′ goes from − to +: minimum average cost 6 dollars per shirt for 100 shirts."},
+ tickets:{name:"Box 5.11 · Profit from x tickets",story:"P(x) = −2x² + 120x − 1000 dollars, 0 ≤ x ≤ 60.",v:"x (tickets)",a:0,b:60,
+   f:function(x){return -2*x*x+120*x-1000;},d:function(x){return -4*x+120;},q:"P",u:"dollars",crit:[30],kind:"max",shape:"none",
+   ans:"Sell 30 tickets for the maximum profit, 800 dollars (P(0) = −1000, P(30) = 800, P(60) = −1000)."},
+ patio:{name:"H1 · Café patio of 72 square feet (fence)",story:"xy = 72: y = 72/x. Fence: L(x) = 2x + 72/x.",v:"x (ft)",a:2,b:24,open:true,
+   f:function(x){return 2*x+72/x;},d:function(x){return 2-72/(x*x);},q:"L",u:"feet of fence",crit:[6],kind:"min",shape:"wall",
+   other:function(x){return 72/x;},ans:"Only one critical point, x = 6; L′ goes from − to +: the least fence is 24 ft (6 by 12 ft)."},
+ snorkel:{name:"H2 · Snorkel tour price",story:"R(p) = p(120 − 2p) dollars, 0 ≤ p ≤ 60.",v:"p (dollars)",a:0,b:60,
+   f:function(p){return p*(120-2*p);},d:function(p){return 120-4*p;},q:"R",u:"dollars",crit:[30],kind:"max",shape:"none",
+   ans:"Price 30 dollars, 60 customers, maximum revenue 1,800 dollars (R(0) = 0, R(30) = 1800, R(60) = 0)."}
+};
+var cur="fence",xv=2.5,showCand=false;
+function xFromRng(P){return P.a+(P.b-P.a)*$("rng").value/1000;}
+
+function drawShape(P,x){
+  var c=$("cS"),g=c.getContext("2d"),W=c.width,H=c.height;g.clearRect(0,0,W,H);
+  g.lineWidth=4;g.font="20px system-ui";g.fillStyle=MUTED;
+  if(P.shape==="rect"||P.shape==="wall"){
+    var y=P.other(x),sc=Math.min((W-160)/Math.max(y,1e-6),(H-90)/Math.max(x,1e-6),P.shape==="rect"?26:(P===OPT.patio?14:8));
+    var w=y*sc,h=x*sc,x0=(W-w)/2,y0=50;
+    if(P.shape==="wall"){g.fillStyle="#bbb";g.fillRect(40,y0-14,W-80,12);g.fillStyle=MUTED;g.fillText("wall (no fence)",W/2-70,y0-22);}
+    g.fillStyle="rgba(31,78,121,.12)";g.fillRect(x0,y0,w,h);g.strokeStyle=MAIN;g.beginPath();
+    if(P.shape==="wall"){g.moveTo(x0,y0);g.lineTo(x0,y0+h);g.lineTo(x0+w,y0+h);g.lineTo(x0+w,y0);}else{g.rect(x0,y0,w,h);}
+    g.stroke();g.fillStyle=AUX;g.fillText("x = "+fmt(x,2),x0-110,y0+h/2+6);g.fillText((P.shape==="wall"?"other side = ":"y = ")+fmt(y,2),x0+w/2-70,y0+h+30);
+  }else if(P.shape==="box"){
+    var s=22,L=12*s,ox=80,oy=24,cx=x*s;
+    g.strokeStyle=MAIN;g.strokeRect(ox,oy,L,L);g.fillStyle="rgba(197,90,17,.25)";
+    [[0,0],[L-cx,0],[0,L-cx],[L-cx,L-cx]].forEach(function(p){g.fillRect(ox+p[0],oy+p[1],cx,cx);});
+    g.setLineDash([6,5]);g.strokeRect(ox+cx,oy+cx,L-2*cx,L-2*cx);g.setLineDash([]);
+    var b=(12-2*x),bx=520,by=200,k=20,dx=b*k,dz=b*k*0.45,hh=x*k;
+    g.fillStyle="rgba(31,78,121,.12)";g.strokeStyle=MAIN;g.lineWidth=3;
+    g.beginPath();g.moveTo(bx,by);g.lineTo(bx+dx,by);g.lineTo(bx+dx+dz,by-dz);g.lineTo(bx+dz,by-dz);g.closePath();g.fill();g.stroke();
+    g.beginPath();g.moveTo(bx,by);g.lineTo(bx,by-hh);g.lineTo(bx+dx,by-hh);g.lineTo(bx+dx,by);g.moveTo(bx+dx,by-hh);g.lineTo(bx+dx+dz,by-hh-dz);g.lineTo(bx+dx+dz,by-dz);
+    g.moveTo(bx,by-hh);g.lineTo(bx+dz,by-hh-dz);g.lineTo(bx+dx+dz,by-hh-dz);g.stroke();
+    g.fillStyle=AUX;g.fillText("base "+fmt(b,2)+" by "+fmt(b,2)+", height "+fmt(x,2),bx-10,by+40);
+  }else if(P.shape==="can"){
+    var r=x,h=355/(Math.PI*r*r),sc=12,rw=r*sc,hh=Math.min(h*sc,H-70),cx0=W/2,top=30;
+    g.strokeStyle=MAIN;g.fillStyle="rgba(31,78,121,.12)";g.beginPath();g.ellipse(cx0,top+12,rw,12,0,0,2*Math.PI);g.fill();g.stroke();
+    g.beginPath();g.moveTo(cx0-rw,top+12);g.lineTo(cx0-rw,top+12+hh);g.ellipse(cx0,top+12+hh,rw,12,0,Math.PI,0,true);g.lineTo(cx0+rw,top+12);g.stroke();
+    g.fillStyle=AUX;g.fillText("r = "+fmt(r,2)+" cm, h = "+fmt(h,2)+" cm",cx0+rw+20,top+60);
+  }else{
+    g.fillStyle=MUTED;g.font="22px system-ui";g.fillText(P.story,30,H/2);
+  }
+}
+function drawGraph(P,x){
+  var c=$("cG"),g=c.getContext("2d"),W=c.width,H=c.height,L=70,R=20,T=20,B=45;g.clearRect(0,0,W,H);
+  var n=300,ys=[],lo=1e9,hi=-1e9;for(var i=0;i<=n;i++){var t=P.a+(P.b-P.a)*i/n,v=P.f(t);ys.push(v);lo=Math.min(lo,v);hi=Math.max(hi,v);}
+  if(!P.open){lo=Math.min(lo,0);}var pad=(hi-lo)*0.08;lo-=pad;hi+=pad;
+  var X=function(t){return L+(t-P.a)/(P.b-P.a)*(W-L-R);},Y=function(v){return T+(hi-v)/(hi-lo)*(H-T-B);};
+  g.strokeStyle=GRID;g.lineWidth=1;for(var k=0;k<=5;k++){var vv=lo+(hi-lo)*k/5;g.beginPath();g.moveTo(L,Y(vv));g.lineTo(W-R,Y(vv));g.stroke();g.fillStyle=MUTED;g.font="15px system-ui";g.fillText(fmt(vv,0),6,Y(vv)+5);}
+  for(k=0;k<=6;k++){var tt=P.a+(P.b-P.a)*k/6;g.fillText(fmt(tt,1),X(tt)-12,H-22);}
+  g.fillText(P.v,W/2-30,H-4);
+  if(lo<0&&hi>0){g.strokeStyle="#999";g.beginPath();g.moveTo(L,Y(0));g.lineTo(W-R,Y(0));g.stroke();}
+  g.strokeStyle=MAIN;g.lineWidth=3;g.beginPath();ys.forEach(function(v,i){var t=P.a+(P.b-P.a)*i/n;if(i)g.lineTo(X(t),Y(v));else g.moveTo(X(t),Y(v));});g.stroke();
+  var fx=P.f(x),m=P.d(x),dx=(P.b-P.a)*0.12;g.strokeStyle=AUX;g.lineWidth=2.5;g.beginPath();g.moveTo(X(x-dx),Y(fx-m*dx));g.lineTo(X(x+dx),Y(fx+m*dx));g.stroke();
+  g.fillStyle=AUX;g.beginPath();g.arc(X(x),Y(fx),7,0,2*Math.PI);g.fill();
+  if(showCand){var cs=(P.open?[]:[P.a,P.b]).concat(P.crit);cs.forEach(function(t){g.fillStyle=(P.crit.indexOf(t)>=0)?GOOD:"#7f7f7f";g.beginPath();g.arc(X(t),Y(P.f(t)),8,0,2*Math.PI);g.fill();});}
+}
+function updO(){
+  var P=OPT[cur];xv=xFromRng(P);drawShape(P,xv);drawGraph(P,xv);
+  var m=P.d(xv),tag=Math.abs(m)<Math.max(1e-3,Math.abs(P.d(P.a))*0.01)?'<span class="tag zero">Q′ ≈ 0</span>':(m>0?'<span class="tag up">Q′ &gt; 0: rising</span>':'<span class="tag down">Q′ &lt; 0: falling</span>');
+  $("readO").innerHTML=P.v.split(" ")[0]+" = "+fmt(xv,2)+"<br>"+P.q+" = "+fmt(P.f(xv),2)+" "+P.u+"<br>"+P.q+"′ = "+fmt(m,3)+" "+tag;
+  if(showCand){var rows=(P.open?[]:[P.a]).concat(P.crit).concat(P.open?[]:[P.b]),vals=rows.map(function(t){return P.f(t);});
+    var best=P.kind==="max"?Math.max.apply(null,vals):Math.min.apply(null,vals);
+    var h="<table><tr><th>"+P.v.split(" ")[0]+"</th><th>"+P.q+"</th><th></th></tr>";
+    rows.forEach(function(t,i){h+="<tr"+(vals[i]===best?' class="win"':"")+"><td>"+fmt(t,2)+"</td><td>"+fmt(vals[i],2)+"</td><td>"+(P.crit.indexOf(t)>=0?"critical point":"endpoint")+"</td></tr>";});
+    h+="</table>"+(P.open?'<div class="note">Open interval: no endpoints. One critical point with a sign change of '+P.q+'′ → absolute '+P.kind+'.</div>':"")+'<div class="ans">'+P.ans+"</div>";
+    $("candO").innerHTML=h;}
+}
+function setO(k){cur=k;var P=OPT[k];$("selO").value=k;$("storyO").textContent=P.story;$("rngLab").textContent="Move "+P.v;$("rng").value=200;showCand=false;$("candO").className="hide";updO();}
+
+/* ------------------------------------------------ implicit curves */
+var IMP={
+ circle:{name:"x² + y² = 25 (box 5.12, B19)",F:function(x,y){return x*x+y*y-25;},Fx:function(x,y){return 2*x;},Fy:function(x,y){return 2*y;},
+   c:[0,0],R:7,dy:"dy/dx = −x / y",H:[[0,5],[0,-5]],V:[[5,0],[-5,0]],
+   note:"Horizontal at (0, 5) and (0, −5): x = 0. Vertical at (5, 0) and (−5, 0): y = 0. All four are critical points. d²y/dx² = −25/y³: −1/5 at the top (a cap), +1/5 at the bottom."},
+ sail:{name:"E19 · Sailboat course x² + xy + y² = 12",F:function(x,y){return x*x+x*y+y*y-12;},Fx:function(x,y){return 2*x+y;},Fy:function(x,y){return x+2*y;},
+   c:[0,0],R:5.5,dy:"dy/dx = −(2x + y) / (x + 2y)",H:[[-2,4],[2,-4]],V:[[4,-2],[-4,2]],
+   note:"Horizontal where 2x + y = 0: (−2, 4), the northernmost point (d²y/dx² = −1/3), and (2, −4), the southernmost (+1/3). Vertical where x + 2y = 0: (4, −2) and (−4, 2)."},
+ sculpture:{name:"P19 · Sculpture x² − 2xy + 2y² = 8",F:function(x,y){return x*x-2*x*y+2*y*y-8;},Fx:function(x,y){return 2*x-2*y;},Fy:function(x,y){return -2*x+4*y;},
+   c:[0,0],R:6,dy:"dy/dx = (x − y) / (x − 2y)",H:[[2*Math.SQRT2,2*Math.SQRT2],[-2*Math.SQRT2,-2*Math.SQRT2]],V:[[4,2],[-4,-2]],
+   note:"Vertical where x − 2y = 0: (4, 2) and (−4, −2). Horizontal where x − y = 0: (2√2, 2√2) and (−2√2, −2√2)."},
+ shifted:{name:"H3 · x² + y² − 6y = 16",F:function(x,y){return x*x+y*y-6*y-16;},Fx:function(x,y){return 2*x;},Fy:function(x,y){return 2*y-6;},
+   c:[0,3],R:7,dy:"dy/dx = x / (3 − y)",H:[[0,8],[0,-2]],V:[[5,3],[-5,3]],
+   note:"A circle with center (0, 3) and radius 5. Horizontal at (0, 8) and (0, −2); vertical at (5, 3) and (−5, 3)."},
+ path:{name:"H4 · Bayfront path x² − xy + y² = 12",F:function(x,y){return x*x-x*y+y*y-12;},Fx:function(x,y){return 2*x-y;},Fy:function(x,y){return -x+2*y;},
+   c:[0,0],R:5.5,dy:"dy/dx = (y − 2x) / (2y − x)",H:[[2,4],[-2,-4]],V:[[4,2],[-4,-2]],
+   note:"Horizontal where y = 2x: (2, 4), the northernmost point (d²y/dx² = −1/3), and (−2, −4). Vertical where x = 2y: (4, 2) and (−4, −2)."}
+};
+var curI="circle",showH=false,showV=false;
+function pointAt(C,th){var lo=0,hi=20,ux=Math.cos(th),uy=Math.sin(th);
+  for(var i=0;i<60;i++){var m=(lo+hi)/2;if(C.F(C.c[0]+m*ux,C.c[1]+m*uy)<0)lo=m;else hi=m;}return [C.c[0]+lo*ux,C.c[1]+lo*uy];}
+function updI(){
+  var C=IMP[curI],c=$("cI"),g=c.getContext("2d"),W=c.width,H=c.height;g.clearRect(0,0,W,H);
+  var s=Math.min(W,H)/(2*C.R),ox=W/2-C.c[0]*s,oy=H/2+C.c[1]*s,X=function(x){return ox+x*s;},Y=function(y){return oy-y*s;};
+  g.strokeStyle=GRID;g.lineWidth=1;g.fillStyle=MUTED;g.font="15px system-ui";
+  for(var k=Math.ceil(-W/2/s+C.c[0]);k<=W/2/s+C.c[0];k++){g.beginPath();g.moveTo(X(k),0);g.lineTo(X(k),H);g.stroke();}
+  for(k=Math.ceil(-H/2/s+C.c[1]);k<=H/2/s+C.c[1];k++){g.beginPath();g.moveTo(0,Y(k));g.lineTo(W,Y(k));g.stroke();}
+  g.strokeStyle="#999";g.lineWidth=1.5;g.beginPath();g.moveTo(X(0),0);g.lineTo(X(0),H);g.moveTo(0,Y(0));g.lineTo(W,Y(0));g.stroke();
+  g.strokeStyle=MAIN;g.lineWidth=3.5;g.beginPath();
+  for(var i=0;i<=720;i++){var p=pointAt(C,2*Math.PI*i/720);if(i)g.lineTo(X(p[0]),Y(p[1]));else g.moveTo(X(p[0]),Y(p[1]));}g.closePath();g.stroke();
+  var th=2*Math.PI*$("rngI").value/1000,P=pointAt(C,th),fx=C.Fx(P[0],P[1]),fy=C.Fy(P[0],P[1]),len=1.6;
+  var tx=fy,ty=-fx,nn=Math.hypot(tx,ty);tx/=nn;ty/=nn;
+  g.strokeStyle=AUX;g.lineWidth=3;g.beginPath();g.moveTo(X(P[0]-len*tx),Y(P[1]-len*ty));g.lineTo(X(P[0]+len*tx),Y(P[1]+len*ty));g.stroke();
+  g.fillStyle=AUX;g.beginPath();g.arc(X(P[0]),Y(P[1]),8,0,2*Math.PI);g.fill();
+  function mark(list,col,lab){list.forEach(function(q){g.fillStyle=col;g.beginPath();g.arc(X(q[0]),Y(q[1]),9,0,2*Math.PI);g.fill();
+    g.strokeStyle=col;g.lineWidth=2;g.beginPath();if(lab==="H"){g.moveTo(X(q[0]-1),Y(q[1]));g.lineTo(X(q[0]+1),Y(q[1]));}else{g.moveTo(X(q[0]),Y(q[1]-1));g.lineTo(X(q[0]),Y(q[1]+1));}g.stroke();
+    g.font="17px system-ui";g.fillText("("+fmt(q[0],2)+", "+fmt(q[1],2)+")",X(q[0])+12,Y(q[1])-12);});}
+  if(showH)mark(C.H,GOOD,"H");if(showV)mark(C.V,AUX,"V");
+  var slope=-fx/fy,txt;
+  if(Math.abs(fx)<0.03*Math.hypot(fx,fy))txt='<span class="tag up">numerator ≈ 0: horizontal tangent</span>';
+  else if(Math.abs(fy)<0.03*Math.hypot(fx,fy))txt='<span class="tag down">denominator ≈ 0: vertical tangent</span>';
+  else txt=(slope>0?"slope positive":"slope negative");
+  $("readI").innerHTML="point ≈ ("+fmt(P[0],2)+", "+fmt(P[1],2)+")<br>dy/dx ≈ "+(Math.abs(fy)<1e-9?"undefined":fmt(slope,3))+"<br>"+txt;
+  $("ansI").className=(showH||showV)?"ans":"ans hide";$("ansI").textContent=C.note;
+}
+function setI(k){curI=k;$("selI").value=k;$("eqI").textContent=IMP[k].dy;showH=showV=false;updI();}
+
+/* ------------------------------------------------ wiring and presets */
+Object.keys(OPT).forEach(function(k){var o=document.createElement("option");o.value=k;o.textContent=OPT[k].name;$("selO").appendChild(o);});
+Object.keys(IMP).forEach(function(k){var o=document.createElement("option");o.value=k;o.textContent=IMP[k].name;$("selI").appendChild(o);});
+$("selO").onchange=function(){setO(this.value);};$("rng").oninput=updO;
+$("bestO").onclick=function(){showCand=true;$("candO").className="";updO();};$("hideO").onclick=function(){showCand=false;$("candO").className="hide";updO();};
+$("selI").onchange=function(){setI(this.value);};$("rngI").oninput=updI;
+$("hBtn").onclick=function(){showH=!showH;updI();};$("vBtn").onclick=function(){showV=!showV;updI();};
+function mode(m){$("modeO").className=m==="O"?"":"hide";$("modeI").className=m==="I"?"":"hide";$("tabO").className=m==="O"?"on":"";$("tabI").className=m==="I"?"on":"";if(m==="I")updI();else updO();}
+$("tabO").onclick=function(){mode("O");};$("tabI").onclick=function(){mode("I");};
+function fromHash(){var h=(location.hash||"").replace("#","");
+  if(IMP[h]){setI(h);mode("I");}else if(h==="sail2"){setI("sail");mode("I");}else{setO(OPT[h]?h:"fence");mode("O");}}
+window.addEventListener("hashchange",fromHash);fromHash();
+})();
+</script>
+</body>
+</html>

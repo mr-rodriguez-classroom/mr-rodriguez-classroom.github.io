@@ -1,0 +1,85 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:05.400
+Hi everyone. Class twenty, idea three:
+tangent lines on implicit curves.
+
+2
+00:00:06.600 --> 00:00:11.832
+Some curves, like a circle, come from an
+equation in x and y. Implicit
+
+3
+00:00:11.832 --> 00:00:15.120
+differentiation gives d y d x as a
+fraction.
+
+4
+00:00:15.470 --> 00:00:21.426
+Where the numerator is zero, the tangent
+is horizontal. Where the denominator is
+
+5
+00:00:21.426 --> 00:00:22.990
+zero, it is vertical.
+
+6
+00:00:23.340 --> 00:00:29.955
+At a horizontal tangent, a negative second
+derivative means a top. A positive one
+
+7
+00:00:29.955 --> 00:00:31.180
+means a bottom.
+
+8
+00:00:31.530 --> 00:00:35.730
+Careful: give the whole point on the
+curve, not just x.
+
+9
+00:00:36.933 --> 00:00:43.076
+A sailboat race in Biscayne Bay follows x
+squared plus x y plus y squared equals
+
+10
+00:00:43.076 --> 00:00:43.613
+twelve.
+
+11
+00:00:43.963 --> 00:00:49.443
+d y d x equals minus two x plus y, over x
+plus two y.
+
+12
+00:00:49.793 --> 00:00:56.647
+The numerator is zero when y equals minus
+two x. Into the curve, three x squared
+
+13
+00:00:56.647 --> 00:01:00.073
+equals twelve, so x is two or minus two.
+
+14
+00:01:00.423 --> 00:01:06.143
+So the horizontal tangents are at two,
+minus four, and at minus two, four.
+
+15
+00:01:06.493 --> 00:01:12.380
+At minus two, four, the second derivative
+is minus one third. A cap: the
+
+16
+00:01:12.380 --> 00:01:13.933
+northernmost point.
+
+17
+00:01:15.133 --> 00:01:24.513
+Remember: numerator zero, horizontal.
+Denominator zero, vertical. See you in
+
+18
+00:01:24.513 --> 00:01:25.253
+class!

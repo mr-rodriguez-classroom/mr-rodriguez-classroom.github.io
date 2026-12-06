@@ -1,0 +1,91 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:05.627
+Hi everyone. Class twenty, idea two:
+solving and justifying optimization
+
+2
+00:00:05.627 --> 00:00:06.280
+problems.
+
+3
+00:00:07.500 --> 00:00:14.126
+Finding the critical point is only half
+the work. You must prove it is the
+
+4
+00:00:14.126 --> 00:00:15.380
+absolute best.
+
+5
+00:00:15.730 --> 00:00:21.462
+On a closed interval, compare the
+endpoints and the critical points. That is
+
+6
+00:00:21.462 --> 00:00:22.970
+the candidates test.
+
+7
+00:00:23.320 --> 00:00:29.395
+On an open interval, one critical point
+where the derivative changes sign gives
+
+8
+00:00:29.395 --> 00:00:31.240
+the absolute max or min.
+
+9
+00:00:31.590 --> 00:00:36.980
+Then answer with a claim, the value with
+units and where it happens, plus the
+
+10
+00:00:36.980 --> 00:00:37.470
+reason.
+
+11
+00:00:38.700 --> 00:00:44.258
+A Little Havana bakery folds boxes from a
+twelve by twelve inch sheet, cutting a
+
+12
+00:00:44.258 --> 00:00:46.620
+square of side x from each corner.
+
+13
+00:00:46.970 --> 00:00:53.583
+V prime is twelve minus two x, times
+twelve minus six x. It is zero at x equals
+
+14
+00:00:53.583 --> 00:00:56.010
+two, and at the endpoint six.
+
+15
+00:00:56.360 --> 00:01:02.352
+The candidates: V of zero is zero, V of
+two is one hundred twenty eight, and V of
+
+16
+00:01:02.352 --> 00:01:03.240
+six is zero.
+
+17
+00:01:03.590 --> 00:01:08.905
+Claim: the biggest box holds one hundred
+twenty eight cubic inches, with two inch
+
+18
+00:01:08.905 --> 00:01:09.430
+squares.
+
+19
+00:01:09.780 --> 00:01:13.300
+Careful: two is the cut, not the volume.
+
+20
+00:01:14.500 --> 00:01:18.340
+Remember: a claim plus a reason. See you
+in class!
