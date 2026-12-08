@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log Lab · AP Precalculus Class 21</title>
+<style>
+:root{--bg:#f7f8fb;--card:#fff;--ink:#1b2430;--muted:#5b6675;--line:#d5dbe4;--main:#1f4e79;--aux:#c55a11;--good:#1b7f3b}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 16px;background:var(--main);color:#fff}
+header h1{margin:0;font-size:22px} header .sub{font-size:14px;opacity:.9}
+.tabs{display:flex;gap:8px;padding:10px 14px 0}
+.tabs button{font-size:16px;padding:8px 14px;border-radius:8px 8px 0 0;border:1px solid var(--line);background:#e9eef5;cursor:pointer}
+.tabs button.on{background:#fff;font-weight:700;color:var(--main)}
+main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:14px;padding:0 14px 14px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+canvas{width:100%;height:auto;display:block;border-radius:8px;background:#fff}
+label{display:block;font-weight:700;margin:10px 0 4px}
+select,input[type=number]{width:100%;font-size:15px;padding:6px;border-radius:6px;border:1px solid var(--line)}
+input[type=range]{width:100%}
+.note{font-size:14px;color:var(--muted);margin-top:6px}
+.big{font-family:ui-monospace,Consolas,monospace;font-size:18px;background:#f2f5f9;border-radius:6px;padding:8px;margin-top:8px;line-height:1.6}
+.ans{background:#fff7e6;border:1px solid #f0c36d;border-radius:8px;padding:8px;font-size:15px;margin-top:8px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<header><h1>Log Lab</h1><span class="sub">AP Precalculus · Class 21 · 2.9 a logarithm is an exponent · logarithmic scales</span></header>
+<div class="tabs"><button id="tA" class="on">Powers &amp; logs</button><button id="tB">Log scale</button></div>
+<main>
+  <div class="card"><canvas id="cv" width="960" height="460"></canvas>
+    <div class="note" id="cap"></div></div>
+  <div class="card">
+    <label for="preset">Situation</label><select id="preset"></select>
+    <div id="desc" class="note"></div>
+    <div id="boxA">
+      <label for="base">Base b</label><select id="base"><option>2</option><option>3</option><option>4</option><option>5</option><option>10</option></select>
+      <label for="c">Number c = <span id="cv2"></span></label><input id="c" type="range" min="0" max="1000" value="500">
+    </div>
+    <div id="boxB" class="hide">
+      <label for="unit">Scale</label><select id="unit"><option value="db">decibels (10 dB = ×10)</option><option value="mag">earthquake magnitude (1 unit = ×10)</option><option value="ph">pH (1 unit lower = ×10 more acidic)</option></select>
+      <label for="r1">Reading 1 = <span id="v1"></span></label><input id="r1" type="range" min="0" max="120" value="40">
+      <label for="r2">Reading 2 = <span id="v2"></span></label><input id="r2" type="range" min="0" max="120" value="100">
+    </div>
+    <div class="big" id="out"></div><div class="ans" id="read"></div>
+  </div>
+</main>
+<script>
+"use strict";
+var P={
+ powers:{name:"Box 1 · powers of 2",tab:"A",b:2,c:32,desc:"The log is the exponent: find c among the powers of the base."},
+ bacteria:{name:"E1 · bacteria N = 2^t",tab:"A",b:2,c:32,desc:"N(t) = 2^t thousand: log₂ N gives the hours."},
+ bracket:{name:"P1 · tournament 4^n teams",tab:"A",b:4,c:64,desc:"4^n teams need n rounds: log₄ 64 = 3."},
+ tenths:{name:"B1 · log 0.001",tab:"A",b:10,c:0.001,desc:"Numbers between 0 and 1 have negative logs."},
+ estimate:{name:"Part 2 box · estimate log₂ 20",tab:"A",b:2,c:20,desc:"20 is between 16 and 32, so log₂ 20 is between 4 and 5."},
+ scale:{name:"Part 2 box · a base-10 scale",tab:"B",unit:"mag",r1:5,r2:7,desc:"Magnitude 7 vs 5: 2 steps, ×100."},
+ decibels:{name:"E2 / B2 · decibels",tab:"B",unit:"db",r1:40,r2:100,desc:"Every 10 dB multiplies the intensity by 10."},
+ ph:{name:"P2 · pH",tab:"B",unit:"ph",r1:8,r2:5,desc:"pH 5 rain vs pH 8 bay water: 3 units, ×1000 more acidic."}
+};
+var tab="A",cv=document.getElementById("cv"),g=cv.getContext("2d"),sel=document.getElementById("preset");
+Object.keys(P).forEach(function(k){var o=document.createElement("option");o.value=k;o.textContent=P[k].name;sel.appendChild(o);});
+function fmt(v){if(Math.abs(v)>=1e5||(Math.abs(v)<1e-3&&v!==0))return v.toExponential(2).replace("e"," × 10^");var r=Math.round(v*1000)/1000;return r.toLocaleString("en-US");}
+function base(){return +document.getElementById("base").value;}
+function cFromSlider(){var b=base(),e=-3+9*(+document.getElementById("c").value)/1000;return Math.pow(b,e);}
+function setC(c){var b=base(),e=Math.log(c)/Math.log(b);document.getElementById("c").value=Math.round((e+3)/9*1000);}
+function snap(c){var b=base(),e=Math.log(c)/Math.log(b),k=Math.round(e);return Math.abs(e-k)<0.02?Math.pow(b,k):c;}
+function drawA(){
+ var b=base(),c=snap(cFromSlider()),e=Math.log(c)/Math.log(b),W=cv.width,H=cv.height;
+ g.clearRect(0,0,W,H);g.font="16px system-ui,Arial";
+ var lo=-3,hi=6,L=60,R=30,T=30,B=70,X=function(k){return L+(k-lo)/(hi-lo)*(W-L-R);};
+ g.strokeStyle="#555";g.lineWidth=1.5;g.beginPath();g.moveTo(L,H-B);g.lineTo(W-R,H-B);g.stroke();
+ for(var k=lo;k<=hi;k++){g.fillStyle="#1f4e79";g.beginPath();g.moveTo(X(k),H-B-8);g.lineTo(X(k),H-B+8);g.stroke();
+   g.fillText(k,X(k)-5,H-B+28);g.fillStyle="#5b6675";var v=Math.pow(b,k);g.fillText((v<1?"1/"+fmt(1/v):fmt(v)),X(k)-14,H-B-18);}
+ g.fillStyle="#5b6675";g.fillText("exponent (the log)",L,H-12);g.fillText("power of "+b,L,T+10);
+ var ke=Math.floor(e+1e-9);
+ g.fillStyle="rgba(197,90,17,.15)";if(Math.abs(e-Math.round(e))>1e-6&&ke>=lo&&ke<hi)g.fillRect(X(ke),H-B-60,X(ke+1)-X(ke),120);
+ g.fillStyle="#c55a11";g.beginPath();g.arc(X(Math.max(lo,Math.min(hi,e))),H-B,10,0,7);g.fill();
+ g.fillText("c = "+fmt(c),X(Math.max(lo,Math.min(hi,e)))-30,H-B-80);
+ var exact=Math.abs(e-Math.round(e))<1e-9;
+ document.getElementById("cv2").textContent=fmt(c);
+ document.getElementById("out").innerHTML="log<sub>"+(b===10?"":b)+"</sub> "+fmt(c)+" = <b>"+(exact?Math.round(e):"between "+ke+" and "+(ke+1))+"</b><br>because "+b+"<sup>"+(exact?Math.round(e):ke)+"</sup> = "+fmt(Math.pow(b,exact?Math.round(e):ke))+(exact?"":" &lt; "+fmt(c)+" &lt; "+fmt(Math.pow(b,ke+1))+" = "+b+"<sup>"+(ke+1)+"</sup>");
+ document.getElementById("read").innerHTML=e<-1e-9?"The number is between 0 and 1, so the log is negative.":Math.abs(e)<1e-9?"log of 1 is always 0.":"Ask: "+b+" to what power gives "+fmt(c)+"?";
+ document.getElementById("cap").textContent="Orange dot: the number c placed on the row of powers. Its position on the exponent line is the logarithm.";
+}
+function stepOf(u){return u==="db"?10:1;}
+function drawB(){
+ var u=document.getElementById("unit").value,s=stepOf(u),r1=+document.getElementById("r1").value,r2=+document.getElementById("r2").value;
+ if(u!=="db"){r1=r1/10;r2=r2/10;}
+ var W=cv.width,H=cv.height,max=u==="db"?120:12,L=50,R=30,X=function(v){return L+v/max*(W-L-R);};
+ g.clearRect(0,0,W,H);g.font="15px system-ui,Arial";g.strokeStyle="#1f4e79";g.lineWidth=3;g.beginPath();g.moveTo(L,240);g.lineTo(W-R,240);g.stroke();
+ for(var v=0;v<=max;v+=s){g.lineWidth=1.5;g.beginPath();g.moveTo(X(v),230);g.lineTo(X(v),250);g.stroke();g.fillStyle="#1f4e79";g.fillText(v,X(v)-8,272);}
+ [[r1,"#1b7f3b","1"],[r2,"#c55a11","2"]].forEach(function(q){g.fillStyle=q[1];g.beginPath();g.arc(X(q[0]),240,10,0,7);g.fill();g.fillText("reading "+q[2],X(q[0])-30,210);});
+ var d=Math.abs(r2-r1)/s,f=Math.pow(10,d);
+ var a=Math.min(r1,r2),b=Math.max(r1,r2);for(var k=0;k<Math.floor(d+1e-9);k++){var x0=X(a+k*s),x1=X(a+(k+1)*s);g.strokeStyle="#c55a11";g.lineWidth=1.5;g.beginPath();g.moveTo(x0+4,320);g.lineTo(x1-4,320);g.stroke();g.fillStyle="#c55a11";g.fillText("×10",(x0+x1)/2-14,345);}
+ document.getElementById("v1").textContent=r1;document.getElementById("v2").textContent=r2;
+ var what=u==="ph"?"times more acidic":"times as "+(u==="db"?"intense":"strong");
+ document.getElementById("out").innerHTML="difference = "+fmt(Math.abs(r2-r1))+" = <b>"+fmt(d)+"</b> steps<br>factor = 10<sup>"+fmt(d)+"</sup> = <b>"+fmt(f)+"</b> "+what;
+ document.getElementById("read").innerHTML="On a log scale, adding steps means multiplying. It is not “"+fmt(Math.max(r1,r2)/Math.max(0.0001,Math.min(r1,r2)))+" times”.";
+ document.getElementById("cap").textContent="Equal steps on the scale are equal multiplications by 10.";
+}
+function draw(){tab==="A"?drawA():drawB();}
+function setTab(t){tab=t;document.getElementById("tA").classList.toggle("on",t==="A");document.getElementById("tB").classList.toggle("on",t==="B");
+ document.getElementById("boxA").classList.toggle("hide",t!=="A");document.getElementById("boxB").classList.toggle("hide",t!=="B");draw();}
+function load(k){var p=P[k];sel.value=k;document.getElementById("desc").textContent=p.desc;
+ if(p.tab==="A"){document.getElementById("base").value=p.b;setC(p.c);}
+ else{document.getElementById("unit").value=p.unit;var m=p.unit==="db"?1:10;document.getElementById("r1").value=p.r1*m;document.getElementById("r2").value=p.r2*m;}
+ setTab(p.tab);}
+document.getElementById("tA").onclick=function(){setTab("A");};document.getElementById("tB").onclick=function(){setTab("B");};
+["base","c","unit","r1","r2"].forEach(function(id){document.getElementById(id).oninput=draw;});
+sel.onchange=function(){location.hash=sel.value;};
+function fromHash(){var h=(location.hash||"").replace("#","");load(P[h]?h:"bacteria");}
+window.addEventListener("hashchange",fromHash);fromHash();
+</script>
+</body>
+</html>
