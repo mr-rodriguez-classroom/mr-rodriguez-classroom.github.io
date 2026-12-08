@@ -1,0 +1,75 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:05.960
+Hi everyone. Class twenty two, idea one:
+the Fundamental Theorem of Calculus.
+
+2
+00:00:07.167 --> 00:00:13.997
+When the upper limit of an integral is a
+variable x, the integral is a function: g
+
+3
+00:00:13.997 --> 00:00:16.247
+of x, the area from a to x.
+
+4
+00:00:16.597 --> 00:00:22.197
+At x equals a there is no width, so g of a
+is zero.
+
+5
+00:00:22.547 --> 00:00:28.480
+The Fundamental Theorem says the area
+grows at the height of the graph: g prime
+
+6
+00:00:28.480 --> 00:00:29.907
+of x equals f of x.
+
+7
+00:00:30.257 --> 00:00:36.351
+If the upper limit is an inner function u,
+multiply by u prime. Careful: do not
+
+8
+00:00:36.351 --> 00:00:37.817
+forget that factor.
+
+9
+00:00:39.033 --> 00:00:45.611
+Rain fills a Brickell rooftop tank. W of x
+is fifty plus the integral from zero to x
+
+10
+00:00:45.611 --> 00:00:48.273
+of the square root of t plus nine.
+
+11
+00:00:48.623 --> 00:00:53.823
+At the start, there is no area, so W of
+zero is fifty liters.
+
+12
+00:00:54.173 --> 00:01:00.373
+The fifty is a constant, so its derivative
+is zero. W prime of x is the square root
+
+13
+00:01:00.373 --> 00:01:01.493
+of x plus nine.
+
+14
+00:01:01.843 --> 00:01:08.083
+At seven minutes, W prime is the square
+root of sixteen: four liters per minute.
+
+15
+00:01:08.083 --> 00:01:09.643
+The tank is filling.
+
+16
+00:01:10.867 --> 00:01:16.867
+Remember: the derivative of the integral
+from a to x is f of x. See you in class!

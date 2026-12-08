@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accumulation Function Lab · AP Calculus BC Class 22</title>
+<style>
+:root{--bg:#f7f8fb;--card:#fff;--ink:#1b2430;--muted:#5b6675;--line:#d5dbe4;--main:#1f4e79;--aux:#c55a11;--good:#1b7f3b;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 16px;background:var(--main);color:#fff}
+header h1{margin:0;font-size:22px} header .sub{font-size:14px;opacity:.9}
+main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:14px;padding:14px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+canvas{width:100%;height:auto;display:block;border-radius:8px;background:#fff}
+label{display:block;font-weight:700;margin:10px 0 4px}
+select{width:100%;font-size:15px;padding:6px;border-radius:6px;border:1px solid var(--line)}
+input[type=range]{width:100%}
+.note{font-size:14px;color:var(--muted);margin-top:6px}
+.big{font-family:ui-monospace,Consolas,monospace;font-size:17px;background:#f2f5f9;border-radius:6px;padding:6px 8px;margin-top:6px;line-height:1.5}
+.ans{background:#fff7e6;border:1px solid #f0c36d;border-radius:8px;padding:8px;font-size:15px;margin-top:8px}
+.btn{font-size:15px;padding:7px 12px;border-radius:7px;border:1px solid var(--main);background:#fff;color:var(--main);cursor:pointer;margin:8px 6px 0 0}
+.up{color:var(--good);font-weight:700}.down{color:var(--bad);font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <h1>Accumulation Function Lab</h1>
+  <span class="sub">AP Calculus BC · Class 22 · 6.4 g(x) = ∫ f(t) dt and g′ = f · 6.5 reading g from f · 6.6 properties</span>
+</header>
+<main>
+  <div class="card">
+    <canvas id="cf" width="960" height="300"></canvas>
+    <canvas id="cg" width="960" height="260" style="margin-top:6px"></canvas>
+    <div class="note">Top: the graph of f; the shaded area from a to x is g(x) (green adds, red subtracts). Bottom: the graph of g; the orange line is its tangent, with slope g′(x) = f(x).</div>
+  </div>
+  <div class="card">
+    <label for="preset">Situation</label>
+    <select id="preset"></select>
+    <div id="desc" class="note"></div>
+    <label for="x">Move the right end: x = <span id="xv"></span></label>
+    <input id="x" type="range" min="0" max="1000" value="500">
+    <button class="btn" id="play">▶ Play</button><button class="btn" id="split">Split at c</button>
+    <div class="big" id="out"></div>
+    <div class="ans" id="read"></div>
+  </div>
+</main>
+<script>
+"use strict";
+var P = {
+  tri:{name:"6.4 box · f(t) = t, g(x) = ∫₀ˣ t dt", f:function(t){return t;}, a:0, x0:0, x1:5, start:4, desc:"The area is a triangle: g(x) = x²/2 and g′(x) = x = f(x).", c:2},
+  garden:{name:"E23 · Brickell rooftop tank √(t + 9)", f:function(t){return Math.sqrt(t+9);}, a:0, x0:0, x1:10, start:7, base:50, unit:"liters", desc:"W(x) = 50 + ∫₀ˣ √(t + 9) dt. At x = 7, W′(7) = √16 = 4 liters per minute.", c:4},
+  line3:{name:"6.5 box · f(t) = 3 − t", f:function(t){return 3-t;}, a:0, x0:0, x1:6, start:3, desc:"g rises while f > 0 and falls after x = 3: the maximum g(3) = 4.5.", c:3},
+  gallery:{name:"E24 · Wynwood gallery", pts:[[0,0],[2,5],[4,0],[6,-2],[8,0]], a:0, x0:0, x1:8, start:4, unit:"hundred people", desc:"The crowd grows until f crosses from + to − at 4 p.m.: g(4) = 10. Inflection points of g at x = 2 and x = 6.", c:4},
+  props:{name:"6.6 box · adding intervals", f:function(t){return 1.2+0.5*Math.sin(1.1*t)+0.08*t;}, a:0, x0:0, x1:7.5, start:7, desc:"Press “Split at c”: ∫ from 0 to c plus ∫ from c to x equals ∫ from 0 to x.", c:3, split:true}
+};
+var cur, splitOn=false, timer=null;
+var sel=document.getElementById("preset"), sx=document.getElementById("x");
+Object.keys(P).forEach(function(k){var o=document.createElement("option");o.value=k;o.textContent=P[k].name;sel.appendChild(o);});
+function fv(p,t){if(p.f)return p.f(t);var q=p.pts;for(var i=0;i<q.length-1;i++){if(t>=q[i][0]&&t<=q[i+1][0])return q[i][1]+(q[i+1][1]-q[i][1])*(t-q[i][0])/(q[i+1][0]-q[i][0]);}return q[q.length-1][1];}
+function integ(p,a,b){var n=600,h=(b-a)/n,s=0;for(var i=0;i<n;i++){var u=a+(i+0.5)*h;s+=fv(p,u)*h;}return s;}
+function fmt(v){var r=Math.round(v*100)/100;return (Math.abs(r)<1e-9?0:r).toString();}
+function X(){return cur.x0+(cur.x1-cur.x0)*sx.value/1000;}
+function axes(g,W,H,xr,yr,L,B){var T=14,R=14;var fx=function(x){return L+(x-xr[0])/(xr[1]-xr[0])*(W-L-R);},fy=function(y){return T+(yr[1]-y)/(yr[1]-yr[0])*(H-T-B);};
+  g.clearRect(0,0,W,H);g.font="14px system-ui,Arial";g.strokeStyle="#e3e9f2";g.fillStyle="#5b6675";g.lineWidth=1;
+  for(var x=Math.ceil(xr[0]);x<=xr[1];x++){g.beginPath();g.moveTo(fx(x),T);g.lineTo(fx(x),H-B);g.stroke();g.fillText(x,fx(x)-4,H-B+18);}
+  var st=(yr[1]-yr[0])>12?5:(yr[1]-yr[0])>5?2:1;for(var y=Math.ceil(yr[0]/st)*st;y<=yr[1];y+=st){g.beginPath();g.moveTo(L,fy(y));g.lineTo(W-R,fy(y));g.stroke();g.fillText(y,8,fy(y)+5);}
+  g.strokeStyle="#555";g.lineWidth=1.4;g.beginPath();g.moveTo(L,fy(0));g.lineTo(W-R,fy(0));g.stroke();return [fx,fy];}
+function draw(){
+  var p=cur,x=X(),cf=document.getElementById("cf"),g=cf.getContext("2d"),i,t;
+  var ys=[],gs=[];for(i=0;i<=200;i++){t=p.x0+(p.x1-p.x0)*i/200;ys.push(fv(p,t));gs.push((p.base||0)+integ(p,p.a,t));}
+  var yr=[Math.min(0,Math.min.apply(null,ys))-0.5,Math.max(0,Math.max.apply(null,ys))+0.8];
+  var A=axes(g,cf.width,cf.height,[p.x0,p.x1],yr,46,30),fx=A[0],fy=A[1];
+  for(i=0;i<300;i++){var t0=p.a+(x-p.a)*i/300,t1=p.a+(x-p.a)*(i+1)/300,v=fv(p,(t0+t1)/2);
+    var col=v>=0?"rgba(27,127,59,.3)":"rgba(179,38,30,.3)";if(splitOn&&(t0+t1)/2>p.c)col=v>=0?"rgba(197,90,17,.3)":"rgba(179,38,30,.3)";
+    g.fillStyle=col;g.fillRect(fx(Math.min(t0,t1)),Math.min(fy(0),fy(v)),Math.abs(fx(t1)-fx(t0))+0.6,Math.abs(fy(v)-fy(0)));}
+  g.strokeStyle="#1f4e79";g.lineWidth=3;g.beginPath();for(i=0;i<=200;i++){t=p.x0+(p.x1-p.x0)*i/200;if(i)g.lineTo(fx(t),fy(ys[i]));else g.moveTo(fx(t),fy(ys[i]));}g.stroke();
+  g.strokeStyle="#c55a11";g.lineWidth=2.5;g.beginPath();g.moveTo(fx(x),fy(0));g.lineTo(fx(x),fy(fv(p,x)));g.stroke();
+  if(splitOn){g.setLineDash([6,5]);g.strokeStyle="#555";g.beginPath();g.moveTo(fx(p.c),fy(yr[0]));g.lineTo(fx(p.c),fy(yr[1]));g.stroke();g.setLineDash([]);}
+  g.fillStyle="#1f4e79";g.fillText("f(t)",fx(p.x1)-34,fy(ys[200])-8);
+  var cg=document.getElementById("cg"),h=cg.getContext("2d");
+  var gr=[Math.min(0,Math.min.apply(null,gs))-0.5,Math.max(0,Math.max.apply(null,gs))+1];
+  var B=axes(h,cg.width,cg.height,[p.x0,p.x1],gr,46,30),gx=B[0],gy=B[1];
+  h.strokeStyle="#c55a11";h.lineWidth=3;h.beginPath();for(i=0;i<=200;i++){t=p.x0+(p.x1-p.x0)*i/200;if(i)h.lineTo(gx(t),gy(gs[i]));else h.moveTo(gx(t),gy(gs[i]));}h.stroke();
+  var gxv=(p.base||0)+integ(p,p.a,x),m=fv(p,x),d=(p.x1-p.x0)*0.08;
+  h.strokeStyle="rgba(197,90,17,.6)";h.lineWidth=1.6;h.beginPath();h.moveTo(gx(x-d),gy(gxv-m*d));h.lineTo(gx(x+d),gy(gxv+m*d));h.stroke();
+  h.fillStyle="#c55a11";h.beginPath();h.arc(gx(x),gy(gxv),6,0,7);h.fill();h.fillText("g(x)",gx(p.x0)+6,gy(gr[1])+16);
+  document.getElementById("xv").textContent=fmt(x);
+  var txt=(p.base?"W(x) = "+p.base+" + ∫ = ":"g(x) = ∫ from "+p.a+" to x = ")+"<b>"+fmt(gxv)+"</b>"+(p.unit?" "+p.unit:"")+"<br>g′(x) = f(x) = <b>"+fmt(m)+"</b>";
+  if(splitOn){var I1=integ(p,p.a,p.c),I2=integ(p,p.c,x);txt+="<br>∫ from 0 to "+p.c+" = "+fmt(I1)+" · ∫ from "+p.c+" to x = "+fmt(I2)+"<br>sum = "+fmt(I1+I2)+" = ∫ from 0 to x";}
+  document.getElementById("out").innerHTML=txt;
+  var f2=fv(p,Math.min(p.x1,x+0.01))-fv(p,Math.max(p.x0,x-0.01));
+  document.getElementById("read").innerHTML="At x = "+fmt(x)+": f(x) "+(m>1e-6?'&gt; 0 → <span class="up">g is increasing</span>':m<-1e-6?'&lt; 0 → <span class="down">g is decreasing</span>':"= 0 → g has a horizontal tangent")+
+    "; f is "+(f2>1e-6?"rising → g is concave up ∪":f2<-1e-6?"falling → g is concave down ∩":"flat here")+".";
+}
+function load(k){cur=P[k];sel.value=k;document.getElementById("desc").textContent=cur.desc;splitOn=!!cur.split;sx.value=Math.round((cur.start-cur.x0)/(cur.x1-cur.x0)*1000);draw();}
+sx.oninput=draw;sel.onchange=function(){location.hash=sel.value;};
+document.getElementById("split").onclick=function(){splitOn=!splitOn;draw();};
+document.getElementById("play").onclick=function(){if(timer){clearInterval(timer);timer=null;this.textContent="▶ Play";return;}var b=this;b.textContent="❚❚ Pause";sx.value=0;timer=setInterval(function(){sx.value=+sx.value+8;draw();if(+sx.value>=1000){clearInterval(timer);timer=null;b.textContent="▶ Play";}},40);};
+function fromHash(){var h=(location.hash||"").replace("#","");load(P[h]?h:"gallery");}
+window.addEventListener("hashchange",fromHash);fromHash();
+</script>
+</body>
+</html>
