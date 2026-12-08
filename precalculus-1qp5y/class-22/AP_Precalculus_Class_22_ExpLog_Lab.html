@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exp-Log Lab · AP Precalculus Class 22</title>
+<style>
+:root{--bg:#f7f8fb;--card:#fff;--ink:#1b2430;--muted:#5b6675;--line:#d5dbe4;--main:#1f4e79;--aux:#c55a11}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 16px;background:var(--main);color:#fff}
+header h1{margin:0;font-size:22px} header .sub{font-size:14px;opacity:.9}
+.tabs{display:flex;gap:8px;padding:10px 14px 0}
+.tabs button{font-size:16px;padding:8px 14px;border-radius:8px 8px 0 0;border:1px solid var(--line);background:#e9eef5;cursor:pointer}
+.tabs button.on{background:#fff;font-weight:700;color:var(--main)}
+main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:14px;padding:0 14px 14px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+canvas{width:100%;height:auto;display:block;border-radius:8px;background:#fff}
+label{display:block;font-weight:700;margin:10px 0 4px}
+select,input[type=number]{width:100%;font-size:15px;padding:6px;border-radius:6px;border:1px solid var(--line)}
+input[type=range]{width:100%}
+.note{font-size:14px;color:var(--muted);margin-top:6px}
+.big{font-family:ui-monospace,Consolas,monospace;font-size:17px;background:#f2f5f9;border-radius:6px;padding:8px;margin-top:8px;line-height:1.6}
+.ans{background:#fff7e6;border:1px solid #f0c36d;border-radius:8px;padding:8px;font-size:15px;margin-top:8px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<header><h1>Exp-Log Lab</h1><span class="sub">AP Precalculus · Class 22 · 2.10 y = bˣ and y = log_b x are inverses · solve bˣ = c</span></header>
+<div class="tabs"><button id="tA" class="on">Mirror images</button><button id="tB">Solve k·bˣ = c</button></div>
+<main>
+  <div class="card"><canvas id="cv" width="900" height="620"></canvas><div class="note" id="cap"></div></div>
+  <div class="card">
+    <label for="preset">Situation</label><select id="preset"></select>
+    <div id="desc" class="note"></div>
+    <label for="base">Base b</label><select id="base"><option>2</option><option>3</option><option>4</option><option>5</option><option>10</option></select>
+    <div id="boxA"><label for="a">Point on y = bˣ: x = <span id="av"></span></label><input id="a" type="range" min="-30" max="30" value="20"></div>
+    <div id="boxB" class="hide">
+      <label for="k">Coefficient k</label><input id="k" type="number" value="100">
+      <label for="c">Target c</label><input id="c" type="number" value="900">
+    </div>
+    <div class="big" id="out"></div><div class="ans" id="read"></div>
+  </div>
+</main>
+<script>
+"use strict";
+var P={
+ mirror:{name:"Part 1 box · 2ˣ and log₂ x",tab:"A",b:2,a:2,desc:"Move the point on 2ˣ: its mirror image is on log₂ x."},
+ bikes:{name:"E1 · bike-share M(t) = 2ᵗ",tab:"A",b:2,a:3,desc:"M(3) = 8, so T(8) = log₂ 8 = 3 months."},
+ coral:{name:"P1 · coral y = 5ˣ",tab:"A",b:5,a:2,desc:"(2, 25) on 5ˣ becomes (25, 2) on log₅ x."},
+ domain:{name:"B1 · can a log be of a negative?",tab:"A",b:2,a:-3,desc:"2⁻³ = 1/8 is still positive: log₂ only accepts x > 0."},
+ solve:{name:"Part 2 box / B2 · 4·3ˣ = 36",tab:"B",b:3,k:4,c:36,desc:"Isolate first: 3ˣ = 9, then x = log₃ 9 = 2."},
+ foodtruck:{name:"E2 · followers 100·3ᵗ",tab:"B",b:3,k:100,c:900,desc:"100·3ᵗ = 900 → 3ᵗ = 9 → t = 2 weeks. Try c = 8100 and 2000."},
+ iguanas:{name:"P2 · iguanas 50·2ᵗ",tab:"B",b:2,k:50,c:400,desc:"50·2ᵗ = 400 → 2ᵗ = 8 → t = 3 years. Try c = 1000."}
+};
+var tab="A",cv=document.getElementById("cv"),g=cv.getContext("2d"),sel=document.getElementById("preset");
+Object.keys(P).forEach(function(k){var o=document.createElement("option");o.value=k;o.textContent=P[k].name;sel.appendChild(o);});
+function fmt(v){var r=Math.round(v*1000)/1000;return (Math.abs(r)<1e-9?0:r).toLocaleString("en-US");}
+function base(){return +document.getElementById("base").value;}
+function frac(v){if(v>=1||v<=0)return fmt(v);var d=Math.round(1/v);return Math.abs(1/d-v)<1e-9?"1/"+d:fmt(v);}
+function drawA(){
+ var b=base(),a=+document.getElementById("a").value/10,W=cv.width,H=cv.height,lo=-4,hi=8,S=(W-60)/(hi-lo);
+ var X=function(x){return 40+(x-lo)*S;},Y=function(y){return H-30-(y-lo)*S*(H-60)/(W-60);};
+ g.clearRect(0,0,W,H);g.font="15px system-ui,Arial";g.strokeStyle="#e3e9f2";g.lineWidth=1;
+ for(var k=lo;k<=hi;k++){g.beginPath();g.moveTo(X(k),Y(lo));g.lineTo(X(k),Y(hi));g.stroke();g.beginPath();g.moveTo(X(lo),Y(k));g.lineTo(X(hi),Y(k));g.stroke();}
+ g.strokeStyle="#555";g.lineWidth=1.5;g.beginPath();g.moveTo(X(lo),Y(0));g.lineTo(X(hi),Y(0));g.moveTo(X(0),Y(lo));g.lineTo(X(0),Y(hi));g.stroke();
+ g.fillStyle="#5b6675";for(k=lo;k<=hi;k+=2){g.fillText(k,X(k)-4,Y(0)+18);if(k)g.fillText(k,X(0)-22,Y(k)+5);}
+ g.setLineDash([6,5]);g.strokeStyle="#888";g.beginPath();g.moveTo(X(lo),Y(lo));g.lineTo(X(hi),Y(hi));g.stroke();g.setLineDash([]);
+ g.strokeStyle="#1f4e79";g.lineWidth=3;g.beginPath();var st=0;for(var x=lo;x<=hi;x+=0.02){var y=Math.pow(b,x);if(y>hi+1)break;if(!st){g.moveTo(X(x),Y(y));st=1;}else g.lineTo(X(x),Y(y));}g.stroke();
+ g.strokeStyle="#c55a11";g.beginPath();st=0;for(x=lo;x<=hi;x+=0.02){var y2=Math.pow(b,x);if(y2>hi+1)break;if(!st){g.moveTo(X(y2),Y(x));st=1;}else g.lineTo(X(y2),Y(x));}g.stroke();
+ var c=Math.pow(b,a);
+ g.fillStyle="#1f4e79";g.beginPath();g.arc(X(a),Y(Math.min(c,hi+0.5)),7,0,7);g.fill();
+ g.fillStyle="#c55a11";g.beginPath();g.arc(X(Math.min(c,hi+0.5)),Y(a),7,0,7);g.fill();
+ g.setLineDash([3,4]);g.strokeStyle="#999";g.beginPath();g.moveTo(X(a),Y(Math.min(c,hi+0.5)));g.lineTo(X(Math.min(c,hi+0.5)),Y(a));g.stroke();g.setLineDash([]);
+ g.fillStyle="#1f4e79";g.fillText("y = "+b+"^x",X(1.2),Y(Math.min(Math.pow(b,1.2),hi)-0.3)-6);g.fillStyle="#c55a11";g.fillText("y = log"+b+" x",X(6),Y(Math.log(6)/Math.log(b))+22);
+ g.fillStyle="#888";g.fillText("y = x",X(7),Y(7)-8);
+ document.getElementById("av").textContent=fmt(a);
+ document.getElementById("out").innerHTML="on y = "+b+"<sup>x</sup>: ("+fmt(a)+", "+frac(c)+")<br>on y = log<sub>"+b+"</sub> x: ("+frac(c)+", "+fmt(a)+")<br>log<sub>"+b+"</sub> "+frac(c)+" = "+fmt(a);
+ document.getElementById("read").innerHTML=a<0?"A negative exponent gives a small POSITIVE number: "+b+"<sup>"+fmt(a)+"</sup> = "+frac(c)+". So log<sub>"+b+"</sub> only accepts x &gt; 0.":"Swap the coordinates: the two points are mirror images over y = x. Asymptotes: y = 0 for "+b+"<sup>x</sup>, x = 0 for the log.";
+ document.getElementById("cap").textContent="Blue: y = b^x. Orange: y = log_b x. Dashed: y = x.";
+}
+function drawB(){
+ var b=base(),k=+document.getElementById("k").value,c=+document.getElementById("c").value,W=cv.width,H=cv.height;
+ g.clearRect(0,0,W,H);g.font="22px system-ui,Arial";
+ var lines=[];
+ lines.push(["Equation:", k+" · "+b+"^x = "+c,"#1b2430"]);
+ if(k<=0||c<=0){lines.push(["", "k and c must be positive for a solution.","#b3261e"]);}
+ else{var q=c/k,x=Math.log(q)/Math.log(b),n=Math.round(x),exact=Math.abs(x-n)<1e-9;
+  lines.push(["1) Isolate the power:", b+"^x = "+c+" ÷ "+k+" = "+fmt(q),"#1f4e79"]);
+  lines.push(["2) Take log base "+b+":", "x = log"+b+" "+fmt(q),"#c55a11"]);
+  if(exact)lines.push(["3) Exact:", b+"^"+n+" = "+fmt(q)+"  →  x = "+n,"#1b7f3b"]);
+  else{var f=Math.floor(x);lines.push(["3) Estimate:", b+"^"+f+" = "+fmt(Math.pow(b,f))+" < "+fmt(q)+" < "+fmt(Math.pow(b,f+1))+" = "+b+"^"+(f+1),"#1b7f3b"]);lines.push(["", "so "+f+" < x < "+(f+1)+"   (desmos check: "+fmt(x)+")","#1b7f3b"]);}
+  lines.push(["Wrong shortcut:", "log"+b+" "+c+" = "+fmt(Math.log(c)/Math.log(b))+"  (the power was not alone)","#b3261e"]);}
+ lines.forEach(function(l,i){g.fillStyle="#5b6675";g.fillText(l[0],30,70+i*80);g.fillStyle=l[2];g.font="bold 24px ui-monospace,Consolas,monospace";g.fillText(l[1],300,70+i*80);g.font="22px system-ui,Arial";});
+ document.getElementById("out").innerHTML="Isolate first, then x = log<sub>b</sub>(c ÷ k).";
+ document.getElementById("read").innerHTML="The log undoes the power, so the power must be alone before you take the log.";
+ document.getElementById("cap").textContent="Step-by-step solution of k·b^x = c.";
+}
+function draw(){tab==="A"?drawA():drawB();}
+function setTab(t){tab=t;document.getElementById("tA").classList.toggle("on",t==="A");document.getElementById("tB").classList.toggle("on",t==="B");
+ document.getElementById("boxA").classList.toggle("hide",t!=="A");document.getElementById("boxB").classList.toggle("hide",t!=="B");draw();}
+function load(k){var p=P[k];sel.value=k;document.getElementById("desc").textContent=p.desc;document.getElementById("base").value=p.b;
+ if(p.tab==="A")document.getElementById("a").value=Math.round(p.a*10);else{document.getElementById("k").value=p.k;document.getElementById("c").value=p.c;}setTab(p.tab);}
+document.getElementById("tA").onclick=function(){setTab("A");};document.getElementById("tB").onclick=function(){setTab("B");};
+["base","a","k","c"].forEach(function(id){document.getElementById(id).oninput=draw;});
+sel.onchange=function(){location.hash=sel.value;};
+function fromHash(){var h=(location.hash||"").replace("#","");load(P[h]?h:"mirror");}
+window.addEventListener("hashchange",fromHash);fromHash();
+</script>
+</body>
+</html>
