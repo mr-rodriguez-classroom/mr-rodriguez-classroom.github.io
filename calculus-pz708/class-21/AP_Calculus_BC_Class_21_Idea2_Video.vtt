@@ -1,0 +1,76 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:05.080
+Hi everyone. Class twenty one, idea two:
+Riemann sums.
+
+2
+00:00:06.300 --> 00:00:11.682
+When the area is not a simple shape, we
+approximate it with rectangles: width
+
+3
+00:00:11.682 --> 00:00:13.220
+times height, and add.
+
+4
+00:00:13.570 --> 00:00:19.703
+A left sum uses the left end of each
+piece. A right sum uses the right end. A
+
+5
+00:00:19.703 --> 00:00:22.730
+trapezoid uses the average of the two.
+
+6
+00:00:23.080 --> 00:00:28.760
+If the function is increasing, the left
+sum is too small and the right sum is too
+
+7
+00:00:28.760 --> 00:00:29.040
+big.
+
+8
+00:00:29.390 --> 00:00:34.270
+Careful: when the table has different
+gaps, each piece uses its own width.
+
+9
+00:00:35.500 --> 00:00:41.934
+Cars enter the Rickenbacker Causeway. At
+zero, ten, twenty and forty minutes, the
+
+10
+00:00:41.934 --> 00:00:46.700
+rate is thirty, forty, forty five and
+sixty cars per minute.
+
+11
+00:00:47.050 --> 00:00:50.650
+The widths are ten, ten and twenty
+minutes.
+
+12
+00:00:51.000 --> 00:00:58.081
+The right sum is ten times forty, plus ten
+times forty five, plus twenty times sixty:
+
+13
+00:00:58.081 --> 00:01:00.080
+two thousand fifty cars.
+
+14
+00:01:00.430 --> 00:01:05.892
+The rate is increasing, so this right sum
+is an overestimate. The trapezoids give
+
+15
+00:01:05.892 --> 00:01:08.590
+about eighteen hundred twenty five cars.
+
+16
+00:01:09.800 --> 00:01:17.760
+Remember: width times height, each piece
+with its own width. See you in class!

@@ -1,0 +1,67 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:05.400
+Hi everyone. Class twenty one, idea three:
+the definite integral.
+
+2
+00:00:06.600 --> 00:00:13.748
+With n equal pieces from a to b, each
+width is delta x, b minus a over n, and we
+
+3
+00:00:13.748 --> 00:00:16.160
+add f of x i times delta x.
+
+4
+00:00:16.510 --> 00:00:22.070
+As n grows, the rectangles get thinner and
+the sum gets closer to the exact area.
+
+5
+00:00:22.420 --> 00:00:26.940
+That limit is the definite integral of f
+from a to b.
+
+6
+00:00:27.290 --> 00:00:33.810
+Careful: the top of delta x is b minus a,
+the length, not b.
+
+7
+00:00:35.033 --> 00:00:41.233
+A Coral Gables pool fills at r of t equals
+two t plus one hundred gallons per hour,
+
+8
+00:00:41.233 --> 00:00:42.353
+for four hours.
+
+9
+00:00:42.703 --> 00:00:48.349
+With four pieces, delta t is one. The
+right heights are three, five, seven and
+
+10
+00:00:48.349 --> 00:00:50.303
+nine: a sum of twenty four.
+
+11
+00:00:50.653 --> 00:00:56.764
+The exact amount is the integral from zero
+to four. The region is a trapezoid: one
+
+12
+00:00:56.764 --> 00:00:59.893
+plus nine over two, times four, is twenty.
+
+13
+00:01:00.243 --> 00:01:04.723
+The rate is increasing, so the right sum
+of twenty four is an overestimate.
+
+14
+00:01:05.933 --> 00:01:11.853
+Remember: the limit of the Riemann sums is
+the definite integral. See you in class!
