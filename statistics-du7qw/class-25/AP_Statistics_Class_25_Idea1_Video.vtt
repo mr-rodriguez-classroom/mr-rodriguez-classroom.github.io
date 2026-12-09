@@ -1,0 +1,92 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:05.749
+Hi everyone. Class twenty five of AP
+Statistics, idea one: the decision,
+
+2
+00:00:05.749 --> 00:00:08.200
+comparing the p-value with alpha.
+
+3
+00:00:09.400 --> 00:00:14.609
+Before collecting data, we choose a
+significance level, alpha. Usually zero
+
+4
+00:00:14.609 --> 00:00:15.720
+point zero five.
+
+5
+00:00:16.070 --> 00:00:21.790
+If the p-value is less than or equal to
+alpha, we reject the null hypothesis:
+
+6
+00:00:21.790 --> 00:00:25.430
+there is convincing evidence for the
+alternative.
+
+7
+00:00:25.780 --> 00:00:31.552
+If the p-value is greater than alpha, we
+fail to reject the null hypothesis: the
+
+8
+00:00:31.552 --> 00:00:33.500
+evidence is not convincing.
+
+9
+00:00:33.850 --> 00:00:39.823
+Careful: we never accept the null
+hypothesis. Failing to reject does not
+
+10
+00:00:39.823 --> 00:00:40.570
+prove it.
+
+11
+00:00:41.800 --> 00:00:47.497
+School buses. The district says eighty
+percent arrive on time; parents suspect
+
+12
+00:00:47.497 --> 00:00:50.200
+fewer. Alpha is zero point zero five.
+
+13
+00:00:50.550 --> 00:00:55.826
+The p-value is zero point zero two two
+eight. That is less than zero point zero
+
+14
+00:00:55.826 --> 00:00:58.430
+five, so we reject the null hypothesis.
+
+15
+00:00:58.780 --> 00:01:03.926
+There is convincing evidence that fewer
+than eighty percent of all the district's
+
+16
+00:01:03.926 --> 00:01:05.260
+buses arrive on time.
+
+17
+00:01:05.610 --> 00:01:11.510
+With alpha equal to zero point zero one,
+the same p-value would not be small
+
+18
+00:01:11.510 --> 00:01:14.770
+enough. That is why alpha is chosen first.
+
+19
+00:01:16.000 --> 00:01:21.403
+Remember: alpha first, compare the
+p-value, and conclude about the
+
+20
+00:01:21.403 --> 00:01:24.760
+alternative in context. See you in class!
