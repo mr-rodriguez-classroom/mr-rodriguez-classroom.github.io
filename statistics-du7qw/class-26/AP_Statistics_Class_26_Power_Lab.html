@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Power Lab · AP Statistics Class 26</title>
+<style>:root{--navy:#14284b;--ink:#111;--muted:#555;--line:#d8dce3;--bg:#fff;--soft:#f3f5f9;--blue:#1f5fbf;--red:#b3261e;--green:#1b7a3a;--orange:#c25700;--hi:#ffd23f}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:auto minmax(0,1fr);height:100vh}
+header{grid-column:1/3;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px;background:var(--navy);color:#fff;flex-wrap:wrap}
+header h1{margin:0;font-size:clamp(17px,1.8vw,26px)}
+header .sub{font-size:clamp(12px,1.1vw,16px);opacity:.85}
+header .btns{display:flex;gap:8px}
+.plot{position:relative;min-height:0;padding:10px;display:flex;flex-direction:column;gap:8px}
+canvas{width:100%;flex:1;min-height:0;display:block;border:1px solid var(--line);border-radius:8px;background:#fff}
+aside{border-left:1px solid var(--line);overflow:auto;padding:10px 16px 20px;background:var(--soft)}
+h2{font-size:14px;margin:14px 0 6px;color:var(--navy);text-transform:uppercase;letter-spacing:.05em}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;align-items:center}
+button,select,input{font:inherit;font-size:15px}
+button{padding:6px 10px;border:1px solid #9aa4b5;border-radius:6px;background:#fff;cursor:pointer}
+button:hover{background:#eef2f8}button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+header button{color:var(--navy);font-weight:700}header button.on{background:var(--hi);color:var(--navy);border-color:var(--hi)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--hi);outline-offset:1px}
+table{border-collapse:collapse;width:100%;background:#fff;font-variant-numeric:tabular-nums}
+td,th{border:1px solid var(--line);padding:4px 6px;text-align:center;font-size:15px}
+th{background:#e8edf5;color:var(--navy)}
+td input{width:5.2em;text-align:center;border:1px solid #b9c1ce;border-radius:4px;padding:3px}
+.box{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:16px;line-height:1.45}
+.ok{color:var(--green);font-weight:700}.bad{color:var(--red);font-weight:700}
+.big{font-size:clamp(18px,1.7vw,24px);font-weight:700;color:var(--navy)}
+.hide{filter:blur(7px);user-select:none}
+.muted{color:var(--muted);font-size:13px}
+kbd{border:1px solid #9aa4b5;border-bottom-width:2px;border-radius:4px;padding:0 5px;font-size:12px;background:#fff}
+@media (max-width:900px){.app{grid-template-columns:1fr;grid-template-rows:auto 55vh auto;height:auto}header{grid-column:1}aside{border-left:0}}
+
+.res{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:15px}
+.res b{color:var(--navy);white-space:nowrap}
+input[type=range]{width:100%}
+.verdict{font-size:16px;line-height:1.45}
+</style></head><body>
+<div class="app">
+<header><div><h1>Power Lab · Type I, Type II and power</h1><div class="sub">AP Statistics · Class 26 · Topic 3.8 · works offline</div></div>
+<div class="btns"><button id="bn2" title="Double n (2)">n × 2 (2)</button><button id="bn1" title="Halve n (1)">n ÷ 2 (1)</button></div></header>
+<div class="plot"><canvas id="cv" aria-label="Null curve and true curve with the rejection region, alpha and power shaded"></canvas>
+<div class="muted" id="legend"></div></div>
+<aside>
+<h2>Example</h2><div class="row" id="presets"></div>
+<div class="box" id="story"></div>
+<h2>The test</h2>
+<div class="row">alternative: <button data-a="lt" class="aa">p &lt; p₀</button><button data-a="gt" class="aa">p &gt; p₀</button><button data-a="ne" class="aa">p ≠ p₀</button></div>
+<div class="row">α: <button data-al="0.01" class="al">0.01</button><button data-al="0.05" class="al">0.05</button><button data-al="0.1" class="al">0.10</button></div>
+<label>sample size n = <b id="nv"></b></label><input type="range" id="sn" min="50" max="3000" step="10">
+<label>true p (in Hₐ) = <b id="tv"></b></label><input type="range" id="st" min="0.02" max="0.98" step="0.01">
+<h2>Results</h2><div class="box"><div class="res" id="res"></div></div>
+<h2>In words</h2><div class="box verdict" id="words"></div>
+<p class="muted">Keys: <kbd>&lt;</kbd> <kbd>&gt;</kbd> <kbd>=</kbd> alternative · <kbd>2</kbd> n × 2 · <kbd>1</kbd> n ÷ 2</p>
+</aside></div>
+<script>
+const $=id=>document.getElementById(id);
+const PRESETS={
+ bags:{name:"Reusable bags (Ex. 2, Q3)",p0:0.60,n:600,pt:0.65,a:"ne",al:0.05,pop:"shoppers bring reusable bags",
+   story:"Example 2: reject if p̂ ≤ 0.561 or ≥ 0.639. If really p = 0.65, power ≈ 0.71 and P(Type II) ≈ 0.29. Press n × 2: power ≈ 0.95. Try α = 0.01: power ≈ 0.47."},
+ bus:{name:"School buses (box)",p0:0.80,n:400,pt:0.76,a:"lt",al:0.05,pop:"bus arrivals are on time",
+   story:"New idea 1: rejecting a true H₀ (really 80%) is a Type I error, probability α. If really 76%, the test misses it with probability 1 − power."},
+ mangoes:{name:"Mangoes (Ex. 1)",p0:0.10,n:900,pt:0.13,a:"gt",al:0.05,pop:"mangoes are bruised",
+   story:"Example 1: P(Type I) = α = 0.05 (refuse a good shipment). If really 13% are bruised, power ≈ 0.89: a bad shipment is missed only about 11% of the time."},
+ gym:{name:"Brickell gym (Q1)",p0:0.50,n:400,pt:0.55,a:"gt",al:0.05,pop:"members come 3+ times a week",
+   story:"Q1: P(Type I) = 0.05. The real test failed to reject, so only a Type II error is possible. Power against 0.55 is only about 0.64."},
+ water:{name:"Lead in water (Q2)",p0:0.05,n:400,pt:0.08,a:"gt",al:0.05,pop:"homes are above the lead limit",
+   story:"Q2: a Type II error (missing unsafe water) is worse. Switch α from 0.05 to 0.10: power goes up and P(Type II) goes down. α = 0.01 does the opposite."},
+ hospital:{name:"Hand-washing (FRQ)",p0:0.70,n:500,pt:0.75,a:"gt",al:0.05,pop:"staff observations follow the rules",
+   story:"FRQ: P(Type I) = 0.05; power against 0.75 ≈ 0.80, so P(Type II) ≈ 0.20. Raise n to 800: power goes up."},
+ brightline:{name:"Brightline (Exit)",p0:0.90,n:300,pt:0.86,a:"lt",al:0.05,pop:"Brightline arrivals are on time",
+   story:"Exit Ticket context (open after collecting it): with n = 300, power against 0.86 ≈ 0.72: if really 86%, the test rejects H₀ about 72% of the time."}
+};
+let S={};
+const cv=$("cv"),cx=cv.getContext("2d"),f=(v,d)=>Number(v).toFixed(d);
+function erf(x){const s=x<0?-1:1;x=Math.abs(x);const t=1/(1+0.3275911*x);const y=1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return s*y}
+const Phi=z=>0.5*(1+erf(z/Math.SQRT2));
+const ZC={"0.01":[2.3263,2.5758],"0.05":[1.6449,1.9600],"0.1":[1.2816,1.6449]};
+function calc(){const s0=Math.sqrt(S.p0*(1-S.p0)/S.n),st=Math.sqrt(S.pt*(1-S.pt)/S.n),z=ZC[String(S.al)];let lo=-Infinity,hi=Infinity,pw;
+ if(S.a==="gt"){hi=S.p0+z[0]*s0;pw=1-Phi((hi-S.pt)/st)}else if(S.a==="lt"){lo=S.p0-z[0]*s0;pw=Phi((lo-S.pt)/st)}
+ else{lo=S.p0-z[1]*s0;hi=S.p0+z[1]*s0;pw=1-Phi((hi-S.pt)/st)+Phi((lo-S.pt)/st)}return{s0,st,lo,hi,pw}}
+function size(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;cx.setTransform(d,0,0,d,0,0);return[r.width,r.height]}
+function draw(){const[W,H]=size();cx.clearRect(0,0,W,H);const c=calc();
+ const L=40,R=30,top=60,base=H-70;
+ const a=Math.min(S.p0-4*c.s0,S.pt-4*c.st),b=Math.max(S.p0+4*c.s0,S.pt+4*c.st),X=v=>L+(v-a)/(b-a)*(W-L-R);
+ const g=(v,m,s)=>Math.exp(-0.5*((v-m)/s)**2)/s,mx=Math.max(g(S.p0,S.p0,c.s0),g(S.pt,S.pt,c.st));
+ const Y=(v,m,s)=>base-(base-top)*g(v,m,s)/mx;
+ const inRej=v=>v<=c.lo||v>=c.hi;
+ const fill=(m,s,col,cond)=>{cx.fillStyle=col;for(let i=0;i<400;i++){const v=a+(b-a)*i/400,v2=a+(b-a)*(i+1)/400;if(!cond((v+v2)/2))continue;
+   cx.beginPath();cx.moveTo(X(v),base);cx.lineTo(X(v),Y(v,m,s));cx.lineTo(X(v2),Y(v2,m,s));cx.lineTo(X(v2),base);cx.closePath();cx.fill()}};
+ fill(S.pt,c.st,"rgba(179,38,30,.28)",inRej);                 // power
+ fill(S.pt,c.st,"rgba(120,120,120,.18)",v=>!inRej(v));        // Type II
+ fill(S.p0,c.s0,"rgba(31,95,191,.45)",inRej);                 // alpha
+ const line=(m,s,col,w)=>{cx.strokeStyle=col;cx.lineWidth=w;cx.beginPath();for(let i=0;i<=400;i++){const v=a+(b-a)*i/400;i?cx.lineTo(X(v),Y(v,m,s)):cx.moveTo(X(v),Y(v,m,s))}cx.stroke()};
+ line(S.p0,c.s0,"#14284b",2.5);line(S.pt,c.st,"#b3261e",2.5);
+ cx.strokeStyle="#333";cx.lineWidth=1;cx.beginPath();cx.moveTo(L,base);cx.lineTo(W-R,base);cx.stroke();
+ cx.setLineDash([6,4]);cx.strokeStyle="#333";[c.lo,c.hi].forEach(v=>{if(isFinite(v)&&v>a&&v<b){cx.beginPath();cx.moveTo(X(v),top-10);cx.lineTo(X(v),base);cx.stroke()}});cx.setLineDash([]);
+ cx.font="13px system-ui";cx.textAlign="center";cx.fillStyle="#14284b";
+ const st=(b-a)>0.2?0.05:(b-a)>0.08?0.02:0.01;for(let v=Math.ceil(a/st)*st;v<=b;v+=st){cx.beginPath();cx.moveTo(X(v),base);cx.lineTo(X(v),base+5);cx.stroke();cx.fillText(f(v,2),X(v),base+19)}
+ cx.font="bold 15px system-ui";cx.fillStyle="#14284b";cx.fillText(`if H₀: p = ${S.p0}`,X(S.p0),top-18);
+ cx.fillStyle="#b3261e";cx.fillText(`if really p = ${S.pt}`,X(S.pt),top-36);
+ cx.fillStyle="#14284b";cx.font="14px system-ui";
+ cx.fillText(`reject H₀ if p̂ ${S.a==="gt"?"≥ "+f(c.hi,3):S.a==="lt"?"≤ "+f(c.lo,3):"≤ "+f(c.lo,3)+" or ≥ "+f(c.hi,3)}   ·   blue = α (Type I)   ·   red = power   ·   gray = P(Type II)`,W/2,H-22);
+ $("nv").textContent=S.n;$("tv").textContent=f(S.pt,2);$("sn").value=S.n;$("st").value=S.pt;
+ const ok=(S.a==="gt"&&S.pt>S.p0)||(S.a==="lt"&&S.pt<S.p0)||(S.a==="ne"&&S.pt!==S.p0);
+ $("res").innerHTML=[["P(Type I) = α",S.al],["SD if H₀",f(c.s0,4)],["Power",`<b style="color:#b3261e">${f(c.pw,3)}</b>`],["P(Type II)",f(1-c.pw,3)]].map(r=>`<b>${r[0]}</b><span>${r[1]}</span>`).join("");
+ $("words").innerHTML=ok?`If H₀ is true (${Math.round(S.p0*100)}% of ALL ${S.pop}), the test wrongly rejects it ${Math.round(S.al*100)}% of the time (Type I).<br>If really p = ${S.pt}, the test rejects H₀ with probability <b>${f(c.pw,2)}</b> (power) and misses it with probability ${f(1-c.pw,2)} (Type II).`:
+  `<span class="muted">Choose a true p that is in Hₐ (${S.a==="gt"?"above":S.a==="lt"?"below":"different from"} ${S.p0}) to see the power.</span>`;
+ document.querySelectorAll(".aa").forEach(b=>b.classList.toggle("on",b.dataset.a===S.a));
+ document.querySelectorAll(".al").forEach(b=>b.classList.toggle("on",+b.dataset.al===S.al));
+ $("legend").textContent="Dark curve: p̂ if H₀ is true. Red curve: p̂ if the alternative value is really true. Dashed line(s): where the test starts rejecting H₀.";}
+function load(k){const pr=PRESETS[k]||PRESETS.bags;S=Object.assign({},pr);$("story").textContent=pr.story;
+ document.querySelectorAll("#presets button").forEach(b=>b.classList.toggle("on",b.dataset.k===(PRESETS[k]?k:"bags")));draw()}
+$("presets").innerHTML=Object.entries(PRESETS).map(([k,v])=>`<button data-k="${k}">${v.name}</button>`).join("");
+document.querySelectorAll("#presets button").forEach(b=>b.onclick=()=>{if(location.hash==="#"+b.dataset.k)load(b.dataset.k);else location.hash=b.dataset.k});
+document.querySelectorAll(".aa").forEach(b=>b.onclick=()=>{S.a=b.dataset.a;draw()});
+document.querySelectorAll(".al").forEach(b=>b.onclick=()=>{S.al=+b.dataset.al;draw()});
+$("sn").oninput=()=>{S.n=+$("sn").value;draw()};$("st").oninput=()=>{S.pt=+$("st").value;draw()};
+$("bn2").onclick=()=>{S.n=Math.min(3000,S.n*2);draw()};$("bn1").onclick=()=>{S.n=Math.max(50,Math.round(S.n/2));draw()};
+addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;const k=e.key;
+ if(k==="<"){S.a="lt";draw()}else if(k===">"){S.a="gt";draw()}else if(k==="="){S.a="ne";draw()}else if(k==="2")$("bn2").click();else if(k==="1")$("bn1").click()});
+addEventListener("hashchange",()=>load(location.hash.slice(1)));addEventListener("resize",draw);
+load(location.hash.slice(1));
+</script></body></html>

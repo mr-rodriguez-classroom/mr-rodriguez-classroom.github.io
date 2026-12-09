@@ -1,0 +1,81 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:07.440
+Hi everyone. Class twenty six of AP
+Statistics, idea two: the power of a test.
+
+2
+00:00:08.667 --> 00:00:13.993
+Power is the probability that the test
+rejects the null hypothesis when a
+
+3
+00:00:13.993 --> 00:00:16.547
+specific alternative value is true.
+
+4
+00:00:16.897 --> 00:00:21.977
+Power is one minus the probability of a
+type two error.
+
+5
+00:00:22.327 --> 00:00:27.792
+Power goes up with a larger sample, a
+larger alpha, or a true value farther from
+
+6
+00:00:27.792 --> 00:00:28.407
+p naught.
+
+7
+00:00:28.757 --> 00:00:34.413
+Careful: with the same sample, a smaller
+alpha means less power. To lower both
+
+8
+00:00:34.413 --> 00:00:36.517
+errors, take a bigger sample.
+
+9
+00:00:37.733 --> 00:00:43.595
+Reusable bags. The test rejects if p hat
+is at least zero point six three nine.
+
+10
+00:00:43.595 --> 00:00:46.933
+Suppose really sixty five percent bring
+bags.
+
+11
+00:00:47.283 --> 00:00:52.661
+The red area is the power, about zero
+point seven one. So the test misses the
+
+12
+00:00:52.661 --> 00:00:55.803
+change about twenty nine percent of the
+time.
+
+13
+00:00:56.153 --> 00:01:01.471
+With twelve hundred shoppers, the curves
+get narrower and the power rises to about
+
+14
+00:01:01.471 --> 00:01:02.833
+zero point nine five.
+
+15
+00:01:03.183 --> 00:01:07.383
+A bigger sample is the only way to lower
+both errors at once.
+
+16
+00:01:08.600 --> 00:01:16.049
+Remember: power is the chance of catching
+a real effect. Increase it with a bigger
+
+17
+00:01:16.049 --> 00:01:18.320
+sample. See you in class!

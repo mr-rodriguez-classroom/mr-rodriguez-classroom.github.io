@@ -1,0 +1,89 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:07.272
+Hi everyone. Class twenty six of AP
+Statistics, idea one: type one and type
+
+2
+00:00:07.272 --> 00:00:08.280
+two errors.
+
+3
+00:00:09.500 --> 00:00:13.900
+A test decides from a sample, so it can be
+wrong in two ways.
+
+4
+00:00:14.250 --> 00:00:19.857
+A type one error rejects the null
+hypothesis when it is actually true. It is
+
+5
+00:00:19.857 --> 00:00:20.890
+a false alarm.
+
+6
+00:00:21.240 --> 00:00:25.813
+A type two error fails to reject the null
+hypothesis when the alternative is
+
+7
+00:00:25.813 --> 00:00:28.040
+actually true. We miss a real effect.
+
+8
+00:00:28.390 --> 00:00:33.726
+The probability of a type one error is
+alpha. After rejecting, only a type one
+
+9
+00:00:33.726 --> 00:00:37.830
+error is possible. After failing to
+reject, only a type two.
+
+10
+00:00:38.180 --> 00:00:44.740
+Careful: describe both parts in context,
+what you decided and what is really true.
+
+11
+00:00:45.967 --> 00:00:51.429
+Homestead mangoes. The farm promises ten
+percent bruised. The buyer refuses a
+
+12
+00:00:51.429 --> 00:00:53.487
+shipment if the test rejects.
+
+13
+00:00:53.837 --> 00:00:59.814
+A type one error refuses a good shipment.
+A type two error lets a bad shipment reach
+
+14
+00:00:59.814 --> 00:01:00.597
+the stores.
+
+15
+00:01:00.947 --> 00:01:06.333
+Here the p-value was zero point zero zero
+one three, so the buyer rejected. Only a
+
+16
+00:01:06.333 --> 00:01:08.107
+type one error is possible.
+
+17
+00:01:08.457 --> 00:01:14.377
+If a type two error is worse, choose a
+bigger alpha, like zero point one zero.
+
+18
+00:01:15.600 --> 00:01:22.610
+Remember: type one is a false alarm with
+probability alpha; type two is a missed
+
+19
+00:01:22.610 --> 00:01:24.800
+effect. See you in class!
