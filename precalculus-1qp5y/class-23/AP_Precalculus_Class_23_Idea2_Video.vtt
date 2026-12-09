@@ -1,0 +1,58 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:05.720
+Hi everyone. Class twenty three, idea 2:
+the table pattern of a logarithm.
+
+2
+00:00:06.933 --> 00:00:12.653
+In log base two, each time the input
+doubles, the output goes up by one.
+
+3
+00:00:13.003 --> 00:00:18.123
+For a log b of x, multiplying the input by
+b adds a to the output.
+
+4
+00:00:18.473 --> 00:00:24.073
+It is the reverse of an exponential, where
+adding to the input multiplies the output.
+
+5
+00:00:24.423 --> 00:00:29.383
+Careful: if the inputs go up by adding,
+the table is not a log.
+
+6
+00:00:30.600 --> 00:00:36.595
+A Doral tutoring center records score
+gains: one, two, four, eight hours give
+
+7
+00:00:36.595 --> 00:00:39.320
+zero, six, twelve, eighteen points.
+
+8
+00:00:39.670 --> 00:00:47.230
+The hours double and the points go up by
+six. So b is two and a is six.
+
+9
+00:00:47.580 --> 00:00:53.900
+Thirty points is five steps of six, so
+five doublings: two to the fifth, thirty
+
+10
+00:00:53.900 --> 00:00:54.700
+two hours.
+
+11
+00:00:55.900 --> 00:01:04.381
+Remember: in a log table, the input factor
+is b, and the output step is a. See you in
+
+12
+00:01:04.381 --> 00:01:04.980
+class!
