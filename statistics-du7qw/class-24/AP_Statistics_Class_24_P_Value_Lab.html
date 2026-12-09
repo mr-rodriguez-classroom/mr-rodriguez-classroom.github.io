@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P-Value Lab · AP Statistics Class 24</title>
+<style>:root{--navy:#14284b;--ink:#111;--muted:#555;--line:#d8dce3;--bg:#fff;--soft:#f3f5f9;--blue:#1f5fbf;--red:#b3261e;--green:#1b7a3a;--orange:#c25700;--hi:#ffd23f}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:auto minmax(0,1fr);height:100vh}
+header{grid-column:1/3;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px;background:var(--navy);color:#fff;flex-wrap:wrap}
+header h1{margin:0;font-size:clamp(17px,1.8vw,26px)}
+header .sub{font-size:clamp(12px,1.1vw,16px);opacity:.85}
+header .btns{display:flex;gap:8px}
+.plot{position:relative;min-height:0;padding:10px;display:flex;flex-direction:column;gap:8px}
+canvas{width:100%;flex:1;min-height:0;display:block;border:1px solid var(--line);border-radius:8px;background:#fff}
+aside{border-left:1px solid var(--line);overflow:auto;padding:10px 16px 20px;background:var(--soft)}
+h2{font-size:14px;margin:14px 0 6px;color:var(--navy);text-transform:uppercase;letter-spacing:.05em}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;align-items:center}
+button,select,input{font:inherit;font-size:15px}
+button{padding:6px 10px;border:1px solid #9aa4b5;border-radius:6px;background:#fff;cursor:pointer}
+button:hover{background:#eef2f8}button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+header button{color:var(--navy);font-weight:700}header button.on{background:var(--hi);color:var(--navy);border-color:var(--hi)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--hi);outline-offset:1px}
+table{border-collapse:collapse;width:100%;background:#fff;font-variant-numeric:tabular-nums}
+td,th{border:1px solid var(--line);padding:4px 6px;text-align:center;font-size:15px}
+th{background:#e8edf5;color:var(--navy)}
+td input{width:5.2em;text-align:center;border:1px solid #b9c1ce;border-radius:4px;padding:3px}
+.box{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:16px;line-height:1.45}
+.ok{color:var(--green);font-weight:700}.bad{color:var(--red);font-weight:700}
+.big{font-size:clamp(18px,1.7vw,24px);font-weight:700;color:var(--navy)}
+.hide{filter:blur(7px);user-select:none}
+.muted{color:var(--muted);font-size:13px}
+kbd{border:1px solid #9aa4b5;border-bottom-width:2px;border-radius:4px;padding:0 5px;font-size:12px;background:#fff}
+@media (max-width:900px){.app{grid-template-columns:1fr;grid-template-rows:auto 55vh auto;height:auto}header{grid-column:1}aside{border-left:0}}
+
+.res{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:15px}
+.res b{color:var(--navy);white-space:nowrap}
+input[type=number]{width:6.4em}
+.verdict{font-size:16px;line-height:1.45}
+code{background:#eef2f8;padding:1px 5px;border-radius:4px;font-size:14px}
+</style></head><body>
+<div class="app">
+<header><div><h1>P-Value Lab · test statistic, p-value &amp; simulation</h1><div class="sub">AP Statistics · Class 24 · Topic 3.6 · works offline</div></div>
+<div class="btns"><button id="b100" title="Simulate 100 samples with p = p₀ (1)">+100 samples (1)</button><button id="b0" title="Clear the simulation (0)">Reset (0)</button></div></header>
+<div class="plot"><canvas id="cv" aria-label="Null model with the p-value shaded, and simulated sample proportions"></canvas>
+<div class="muted" id="legend"></div></div>
+<aside>
+<h2>Example</h2><div class="row" id="presets"></div>
+<div class="box" id="story"></div>
+<h2>The test</h2>
+<div class="row">p₀ <input type="number" id="ip0" min="0.01" max="0.99" step="0.01"> n <input type="number" id="in" min="2" max="100000" step="1"></div>
+<div class="row">successes <input type="number" id="ix" min="0" step="1"></div>
+<div class="row">alternative: <button data-a="lt" class="aa">p &lt; p₀</button><button data-a="gt" class="aa">p &gt; p₀</button><button data-a="ne" class="aa">p ≠ p₀</button></div>
+<h2>Results</h2><div class="box"><div class="res" id="res"></div></div>
+<h2>Interpretation</h2><div class="box verdict" id="interp"></div>
+<p class="muted">Keys: <kbd>&lt;</kbd> <kbd>&gt;</kbd> <kbd>=</kbd> alternative · <kbd>1</kbd> +100 samples · <kbd>0</kbd> reset</p>
+</aside></div>
+<script>
+const $=id=>document.getElementById(id);
+const PRESETS={
+ tutoring:{name:"FIU tutoring (New idea 1, Q3)",p0:0.20,n:400,x:100,a:"gt",pop:"FIU freshmen use the tutoring center",
+   story:"FIU tutoring (Class 23 Ex. 1): z = 2.5, p-value 0.0062. Switch to ≠: 0.0124. Press +100 samples twice: almost none reach 0.25."},
+ marlins:{name:"Marlins (Ex. 1)",p0:0.25,n:300,x:60,a:"lt",pop:"fans at home games are under 25",
+   story:"Example 1: SD 0.025, z = −2, the alternative is < → left tail, p-value 0.0228."},
+ library:{name:"Library cards (Q1)",p0:0.50,n:400,x:220,a:"gt",pop:"Miami-Dade teens have a library card",
+   story:"Q1: z = 2 → right tail 0.0228. Same area as Marlins: the curve is symmetric."},
+ shuttle:{name:"FIU shuttle (Q2)",p0:0.20,n:400,x:60,a:"ne",pop:"FIU students ride the shuttle daily",
+   story:"Q2: “changed” → both tails. z = −2.5 → 2(0.0062) = 0.0124."},
+ generators:{name:"Generators (Ex. 2)",p0:0.40,n:600,x:258,a:"ne",pop:"Miami-Dade homes have a generator",
+   story:"Example 2: z = 1.5, two-sided p-value 0.1336. Press +100 samples twice: about 27 of 200 are at least as extreme (red)."},
+ vaping:{name:"Vaping (FRQ)",p0:0.20,n:1600,x:288,a:"lt",pop:"M-DCPS high schoolers vape",
+   story:"FRQ: SD 0.01, z = −2, left tail 0.0228."},
+ lanes:{name:"Bike lanes (Exit)",p0:0.50,n:400,x:210,a:"gt",pop:"Miami Beach residents want more bike lanes",
+   story:"Exit Ticket context (open after collecting it): z = 1, p-value 0.1587 — not unusual."},
+ biking:{name:"Biking (Entry Q.)",p0:0.10,n:900,x:117,a:"gt",pop:"Miami-Dade high schoolers bike to school",
+   story:"Entry Question: z = 3 → p-value 0.0013. Simulate 200 samples: none reach 0.13."},
+ dogs:{name:"Dogs (H4)",p0:0.40,n:600,x:264,a:"ne",pop:"Miami-Dade homes have a dog",
+   story:"H4: SD 0.02, z = 2, two-sided p-value 0.0455."}
+};
+let S={},sims=[];
+const cv=$("cv"),cx=cv.getContext("2d");
+const f=(v,d)=>Number(v).toFixed(d);
+function erf(x){const s=x<0?-1:1;x=Math.abs(x);const t=1/(1+0.3275911*x);const y=1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return s*y}
+const Phi=z=>0.5*(1+erf(z/Math.SQRT2));
+let seed=4242;function rnd(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
+function binom(n,p){if(n>3000){const m=n*p,s=Math.sqrt(n*p*(1-p));let u=0;while(!u)u=rnd();const v=rnd();return Math.max(0,Math.min(n,Math.round(m+s*Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v))))}let k=0;for(let i=0;i<n;i++)if(rnd()<p)k++;return k}
+function sizeCanvas(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;cx.setTransform(d,0,0,d,0,0);return[r.width,r.height]}
+function calc(){const sd=Math.sqrt(S.p0*(1-S.p0)/S.n),ph=S.x/S.n,z=(ph-S.p0)/sd;
+ const p=S.a==="gt"?1-Phi(z):S.a==="lt"?Phi(z):2*(1-Phi(Math.abs(z)));return{sd,ph,z,p}}
+function extreme(v,c){const d=v-S.p0,o=c.ph-S.p0,eps=1e-9;return S.a==="gt"?d>=o-eps:S.a==="lt"?d<=o+eps:Math.abs(d)>=Math.abs(o)-eps}
+function draw(){const[W,H]=sizeCanvas();cx.clearRect(0,0,W,H);const c=calc();
+ const L=50,R=40,pw=W-L-R,span=Math.max(3.6,Math.abs(c.z)+0.6),lo=S.p0-span*c.sd,hi=S.p0+span*c.sd,X=v=>L+(v-lo)/(hi-lo)*pw;
+ // top: Normal curve
+ const top=46,h1=H*0.40,base1=top+h1;
+ cx.fillStyle="#14284b";cx.font="bold 17px system-ui";cx.textAlign="center";cx.fillText(`If H₀ is true: p̂ ≈ Normal, center ${S.p0}, SD = √(${S.p0}·${f(1-S.p0,2)}/${S.n}) = ${f(c.sd,4)}`,W/2,26);
+ const Y=v=>base1-h1*Math.exp(-0.5*((v-S.p0)/c.sd)**2);
+ cx.fillStyle="rgba(179,38,30,.35)";
+ const shade=(a,b)=>{cx.beginPath();cx.moveTo(X(a),base1);for(let i=0;i<=120;i++){const v=a+(b-a)*i/120;cx.lineTo(X(v),Y(v))}cx.lineTo(X(b),base1);cx.closePath();cx.fill()};
+ const o=c.ph-S.p0;
+ if(S.a==="gt")shade(Math.max(lo,c.ph),hi);else if(S.a==="lt")shade(lo,Math.min(hi,c.ph));else{shade(lo,Math.max(lo,S.p0-Math.abs(o)));shade(Math.min(hi,S.p0+Math.abs(o)),hi)}
+ cx.strokeStyle="#14284b";cx.lineWidth=2.5;cx.beginPath();for(let i=0;i<=300;i++){const v=lo+(hi-lo)*i/300;i?cx.lineTo(X(v),Y(v)):cx.moveTo(X(v),Y(v))}cx.stroke();
+ cx.strokeStyle="#333";cx.lineWidth=1;cx.beginPath();cx.moveTo(L,base1);cx.lineTo(W-R,base1);cx.stroke();
+ cx.font="13px system-ui";cx.fillStyle="#14284b";
+ for(let k=Math.ceil(-span);k<=Math.floor(span);k++){const v=S.p0+k*c.sd;cx.beginPath();cx.moveTo(X(v),base1);cx.lineTo(X(v),base1+5);cx.stroke();
+  cx.fillText(f(v,3),X(v),base1+19);cx.fillStyle="#555";cx.fillText("z = "+(k>0?"+":"")+k,X(v),base1+34);cx.fillStyle="#14284b"}
+ cx.strokeStyle="#b3261e";cx.lineWidth=3;cx.beginPath();cx.moveTo(X(c.ph),top);cx.lineTo(X(c.ph),base1);cx.stroke();
+ cx.fillStyle="#b3261e";cx.font="bold 15px system-ui";cx.fillText(`our p̂ = ${f(c.ph,3)} (z = ${f(c.z,2)})`,Math.min(W-110,Math.max(L+100,X(c.ph))),top-4);
+ cx.fillText(`shaded area = p-value = ${f(c.p,4)}`,W/2,base1+56);
+ // bottom: simulation
+ const base2=H-46,h2=base2-(base1+80);
+ const bins={};let mx=1;const g=Math.max(1,Math.ceil((hi-lo)*S.n/90));
+ sims.forEach(k=>{const b=Math.round(k/g);bins[b]=bins[b]||[];bins[b].push(k);mx=Math.max(mx,bins[b].length)});
+ const r=Math.max(1.6,Math.min(5,h2/(2*Math.max(mx,10))));
+ Object.entries(bins).forEach(([b,arr])=>{arr.sort((a,b)=>Math.abs(a/S.n-S.p0)-Math.abs(b/S.n-S.p0)).forEach((k,j)=>{const v=k/S.n;if(v<lo||v>hi)return;
+  cx.fillStyle=extreme(v,c)?"#b3261e":"#1f5fbf";cx.beginPath();cx.arc(X(b*g/S.n),base2-r-j*2*r,r,0,7);cx.fill()})});
+ cx.strokeStyle="#333";cx.lineWidth=1;cx.beginPath();cx.moveTo(L,base2);cx.lineTo(W-R,base2);cx.stroke();
+ cx.strokeStyle="#b3261e";cx.setLineDash([5,4]);cx.beginPath();cx.moveTo(X(c.ph),base1+64);cx.lineTo(X(c.ph),base2);cx.stroke();
+ if(S.a==="ne"){const m=S.p0-o;cx.beginPath();cx.moveTo(X(m),base1+64);cx.lineTo(X(m),base2);cx.stroke()}cx.setLineDash([]);
+ const ext=sims.filter(k=>extreme(k/S.n,c)).length;
+ cx.fillStyle="#14284b";cx.font="14px system-ui";cx.textAlign="center";
+ cx.fillText(sims.length?`${sims.length} simulated samples with p = ${S.p0}: ${ext} at least as extreme (red) → simulated p-value ≈ ${f(ext/sims.length,3)}`:"Press +100 samples to simulate random samples in a world where H₀ is true.",W/2,base2+30);
+ const tail=S.a==="gt"?`normaldist(0, 1).cdf(${f(c.z,2)}, 10)`:S.a==="lt"?`normaldist(0, 1).cdf(−10, ${f(c.z,2)})`:`2·normaldist(0, 1).cdf(${f(Math.abs(c.z),2)}, 10)`;
+ $("res").innerHTML=[["p̂",`${S.x}/${S.n} = ${f(c.ph,4)}`],["SD (with p₀)",f(c.sd,4)],["z",`(${f(c.ph,4)} − ${S.p0})/${f(c.sd,4)} = ${f(c.z,2)}`],
+  ["p-value",`<b style="color:#b3261e">${f(c.p,4)}</b>`],["desmos.com",`<code>${tail}</code>`],["Simulated",sims.length?`${ext}/${sims.length} = ${f(ext/sims.length,3)}`:"—"]].map(r=>`<b>${r[0]}</b><span>${r[1]}</span>`).join("");
+ const dir=S.a==="gt"?`${f(c.ph,3)} or higher`:S.a==="lt"?`${f(c.ph,3)} or lower`:`${f(Math.abs(o),3)} or more away from ${S.p0}`;
+ const strength=c.p<0.01?"very unusual → strong evidence against H₀":c.p<0.05?"unusual → evidence against H₀":c.p<0.10?"somewhat unusual → weak evidence against H₀":"not unusual → no convincing evidence against H₀ (H₀ is not proven)";
+ $("interp").innerHTML=`Assuming ${Math.round(S.p0*100)}% of ALL ${S.pop} (H₀), there is a <b>${f(c.p,4)}</b> probability of getting a sample proportion of ${dir} by chance alone.<br><span class="muted">${strength}</span>`;
+ document.querySelectorAll(".aa").forEach(b=>b.classList.toggle("on",b.dataset.a===S.a));
+ $("legend").textContent="Top: the null model (the world where H₀ is true) with the p-value shaded in the direction of the alternative. Bottom: simulated samples from that world."}
+function load(k){const pr=PRESETS[k]||PRESETS.tutoring;S=Object.assign({},pr);seed=4242;sims=[];
+ $("ip0").value=S.p0;$("in").value=S.n;$("ix").value=S.x;$("story").textContent=pr.story;
+ document.querySelectorAll("#presets button").forEach(b=>b.classList.toggle("on",b.dataset.k===(PRESETS[k]?k:"tutoring")));draw()}
+$("presets").innerHTML=Object.entries(PRESETS).map(([k,v])=>`<button data-k="${k}">${v.name}</button>`).join("");
+document.querySelectorAll("#presets button").forEach(b=>b.onclick=()=>{if(location.hash==="#"+b.dataset.k)load(b.dataset.k);else location.hash=b.dataset.k});
+document.querySelectorAll(".aa").forEach(b=>b.onclick=()=>{S.a=b.dataset.a;draw()});
+function add(k){for(let i=0;i<k;i++)sims.push(binom(S.n,S.p0));draw()}
+$("b100").onclick=()=>add(100);$("b0").onclick=()=>{sims=[];draw()};
+$("ip0").onchange=()=>{const v=+$("ip0").value;if(v>0&&v<1){S.p0=v;sims=[];draw()}};
+$("in").onchange=()=>{const v=Math.round(+$("in").value);if(v>=2){S.n=v;if(S.x>v){S.x=v;$("ix").value=v}sims=[];draw()}};
+$("ix").onchange=()=>{const v=Math.round(+$("ix").value);if(v>=0&&v<=S.n){S.x=v;draw()}};
+addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;const k=e.key;
+ if(k==="<"){S.a="lt";draw()}else if(k===">"){S.a="gt";draw()}else if(k==="="||k==="!"){S.a="ne";draw()}
+ else if(k==="1")add(100);else if(k==="0"){sims=[];draw()}});
+addEventListener("hashchange",()=>load(location.hash.slice(1)));addEventListener("resize",draw);
+load(location.hash.slice(1));
+</script></body></html>

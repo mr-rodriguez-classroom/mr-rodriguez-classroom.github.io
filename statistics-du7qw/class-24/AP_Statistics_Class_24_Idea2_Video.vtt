@@ -1,0 +1,82 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:07.718
+Hi everyone. Class twenty four of AP
+Statistics, idea two: what a p-value
+
+2
+00:00:07.718 --> 00:00:08.320
+means.
+
+3
+00:00:09.533 --> 00:00:15.013
+A p-value is a probability computed in a
+world where the null hypothesis is true.
+
+4
+00:00:15.363 --> 00:00:21.523
+It is the chance of getting a p hat as
+extreme as ours, or more, by chance alone.
+
+5
+00:00:21.873 --> 00:00:26.740
+A small p-value means our result would be
+unusual, so it is evidence against the
+
+6
+00:00:26.740 --> 00:00:27.713
+null hypothesis.
+
+7
+00:00:28.063 --> 00:00:33.424
+A large p-value means no convincing
+evidence. But careful: it does not prove
+
+8
+00:00:33.424 --> 00:00:34.623
+the null is true.
+
+9
+00:00:35.833 --> 00:00:41.362
+Generators. The report says forty percent,
+and a sample of six hundred homes gave
+
+10
+00:00:41.362 --> 00:00:46.753
+zero point four three. The two sided
+p-value is zero point one three three six.
+
+11
+00:00:47.103 --> 00:00:52.075
+In a simulation of two hundred samples
+with p equal to zero point four, twenty
+
+12
+00:00:52.075 --> 00:00:56.663
+seven were at least as extreme. That is
+about zero point one three five.
+
+13
+00:00:57.013 --> 00:01:02.302
+Assuming forty percent of all homes have a
+generator, a result this far from zero
+
+14
+00:01:02.302 --> 00:01:07.133
+point four happens with probability zero
+point one three, by chance alone.
+
+15
+00:01:07.483 --> 00:01:12.003
+That is not unusual, so there is no
+convincing evidence of a change.
+
+16
+00:01:13.233 --> 00:01:20.437
+Remember the three pieces: assuming the
+null hypothesis, this extreme or more, by
+
+17
+00:01:20.437 --> 00:01:23.193
+chance alone. See you in class!

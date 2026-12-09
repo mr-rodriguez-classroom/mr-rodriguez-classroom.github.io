@@ -1,0 +1,81 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:06.461
+Hi everyone. Class twenty four of AP
+Statistics, idea one: the test statistic
+
+2
+00:00:06.461 --> 00:00:07.720
+and the p-value.
+
+3
+00:00:08.933 --> 00:00:14.714
+If the null hypothesis is true, p hat
+follows the null model, centered at p
+
+4
+00:00:14.714 --> 00:00:15.253
+naught.
+
+5
+00:00:15.603 --> 00:00:21.317
+The test statistic z counts how many
+standard deviations p hat landed from p
+
+6
+00:00:21.317 --> 00:00:23.723
+naught. Use p naught in the S D.
+
+7
+00:00:24.073 --> 00:00:28.633
+The p-value is the area beyond z, in the
+direction of the alternative.
+
+8
+00:00:28.983 --> 00:00:34.823
+Greater than: the right tail. Less than:
+the left tail. Not equal: both tails.
+
+9
+00:00:36.033 --> 00:00:41.197
+Marlins fans. The team says twenty five
+percent are under twenty five; a reporter
+
+10
+00:00:41.197 --> 00:00:46.233
+suspects fewer. In a sample of three
+hundred fans, sixty are under twenty five.
+
+11
+00:00:46.583 --> 00:00:53.082
+The S D is zero point zero two five. So z
+is zero point two minus zero point two
+
+12
+00:00:53.082 --> 00:00:57.143
+five, over zero point zero two five:
+negative two.
+
+13
+00:00:57.493 --> 00:01:05.064
+Fewer means the left tail. Desmos gives an
+area of zero point zero two two eight.
+
+14
+00:01:05.064 --> 00:01:06.933
+That is the p-value.
+
+15
+00:01:07.283 --> 00:01:11.643
+Careful: if the alternative were not
+equal, we would double the tail.
+
+16
+00:01:12.867 --> 00:01:18.352
+Remember: S D with p naught, z with its
+sign, and the tail that matches the
+
+17
+00:01:18.352 --> 00:01:20.547
+alternative. See you in class!
