@@ -1,0 +1,81 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:06.280
+Hi everyone. Class twenty three, idea 2:
+the basic antiderivative rules.
+
+2
+00:00:07.500 --> 00:00:13.950
+To undo the power rule, add one to the
+power and divide by the new power. Then
+
+3
+00:00:13.950 --> 00:00:14.860
+add plus C.
+
+4
+00:00:15.210 --> 00:00:21.371
+Write roots and fractions as powers first.
+The square root of x is x to the one half,
+
+5
+00:00:21.371 --> 00:00:24.850
+and it becomes two thirds x to the three
+halves.
+
+6
+00:00:25.200 --> 00:00:31.520
+The power rule fails for one over x. Its
+antiderivative is the natural log of the
+
+7
+00:00:31.520 --> 00:00:33.080
+absolute value of x.
+
+8
+00:00:33.430 --> 00:00:40.474
+Also, e to the x stays e to the x, cosine
+gives sine, and sine gives negative
+
+9
+00:00:40.474 --> 00:00:43.310
+cosine. Careful with that sign.
+
+10
+00:00:44.533 --> 00:00:51.224
+A drone over Brickell has velocity three t
+squared minus four t plus two meters per
+
+11
+00:00:51.224 --> 00:00:55.093
+second. At t equals zero it is five meters
+high.
+
+12
+00:00:55.443 --> 00:01:02.261
+Position is an antiderivative of velocity:
+t cubed minus two t squared plus two t,
+
+13
+00:01:02.261 --> 00:01:02.843
+plus C.
+
+14
+00:01:03.193 --> 00:01:09.633
+At t equals zero, every term is zero
+except C. So C is five.
+
+15
+00:01:09.983 --> 00:01:16.303
+At two seconds: eight minus eight plus
+four plus five. The drone is nine meters
+
+16
+00:01:16.303 --> 00:01:16.703
+high.
+
+17
+00:01:17.933 --> 00:01:27.053
+Remember: add one to the power, divide,
+and never forget plus C. See you in class!

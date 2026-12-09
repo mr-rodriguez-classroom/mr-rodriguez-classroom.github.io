@@ -1,0 +1,79 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:06.000
+Hi everyone. Class twenty three, idea 3:
+integrating by substitution.
+
+2
+00:00:07.200 --> 00:00:14.107
+Substitution undoes the chain rule. Let u
+be the inside function, and d u is its
+
+3
+00:00:14.107 --> 00:00:15.920
+derivative times d x.
+
+4
+00:00:16.270 --> 00:00:24.301
+Example: two x times x squared plus one,
+to the fifth. Let u be x squared plus one.
+
+5
+00:00:24.301 --> 00:00:26.430
+Then d u is two x d x.
+
+6
+00:00:26.780 --> 00:00:33.190
+Integrate u to the fifth, then put x back:
+x squared plus one, to the sixth, over
+
+7
+00:00:33.190 --> 00:00:34.140
+six, plus C.
+
+8
+00:00:34.490 --> 00:00:41.427
+Careful: in a definite integral, change
+the limits to u values. Then never go back
+
+9
+00:00:41.427 --> 00:00:41.850
+to x.
+
+10
+00:00:43.067 --> 00:00:50.054
+Rain flows into a Little Havana cistern at
+four t times t squared plus one liters per
+
+11
+00:00:50.054 --> 00:00:52.027
+minute, for two minutes.
+
+12
+00:00:52.377 --> 00:00:59.977
+Let u be t squared plus one. D u is two t
+d t, so four t d t is two d u.
+
+13
+00:01:00.327 --> 00:01:07.207
+New limits: t equals zero gives u equals
+one, and t equals two gives u equals five.
+
+14
+00:01:07.557 --> 00:01:13.920
+The integral from one to five of two u is
+u squared from one to five: twenty five
+
+15
+00:01:13.920 --> 00:01:16.277
+minus one. Twenty four liters.
+
+16
+00:01:17.500 --> 00:01:26.453
+Remember: u is the inside, d u is its
+derivative, and change the limits. See you
+
+17
+00:01:26.453 --> 00:01:27.460
+in class!

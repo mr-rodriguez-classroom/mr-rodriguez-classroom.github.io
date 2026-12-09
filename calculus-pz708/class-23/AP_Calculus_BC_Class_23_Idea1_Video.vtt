@@ -1,0 +1,78 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:06.908
+Hi everyone. Class twenty three, idea 1:
+evaluating definite integrals with an
+
+2
+00:00:06.908 --> 00:00:08.160
+antiderivative.
+
+3
+00:00:09.367 --> 00:00:15.686
+Last class, the derivative of the area
+function was f. So the area function is an
+
+4
+00:00:15.686 --> 00:00:17.247
+antiderivative of f.
+
+5
+00:00:17.597 --> 00:00:24.432
+That gives the Fundamental Theorem: the
+integral from a to b of f equals F of b
+
+6
+00:00:24.432 --> 00:00:25.557
+minus F of a.
+
+7
+00:00:25.907 --> 00:00:33.220
+Example: the integral from one to three of
+two x. An antiderivative is x squared.
+
+8
+00:00:33.220 --> 00:00:35.387
+Nine minus one is eight.
+
+9
+00:00:35.737 --> 00:00:40.973
+Careful: subtract top minus bottom. And
+the plus C cancels, so you do not need it
+
+10
+00:00:40.973 --> 00:00:41.297
+here.
+
+11
+00:00:42.500 --> 00:00:47.539
+Water is pumped into a Doral reservoir at
+three t squared plus two thousand gallons
+
+12
+00:00:47.539 --> 00:00:49.300
+per hour. It starts with ten.
+
+13
+00:00:49.650 --> 00:00:55.313
+An antiderivative is t cubed plus two t.
+From zero to three, that is thirty three
+
+14
+00:00:55.313 --> 00:00:58.250
+minus zero: thirty three thousand gallons.
+
+15
+00:00:58.600 --> 00:01:03.645
+The integral of a rate is the net change.
+Add the ten at the start: forty three
+
+16
+00:01:03.645 --> 00:01:05.880
+thousand gallons at t equals three.
+
+17
+00:01:07.100 --> 00:01:12.620
+Remember: find an antiderivative, then top
+minus bottom. See you in class!
