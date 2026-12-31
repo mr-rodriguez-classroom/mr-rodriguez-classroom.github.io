@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log Review Lab · AP Precalculus Class 24</title>
+<style>
+:root{--bg:#f7f8fb;--card:#fff;--ink:#1b2430;--muted:#5b6675;--line:#d5dbe4;--main:#1f4e79;--aux:#c55a11;--good:#1b7f3b;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 16px;background:var(--main);color:#fff}
+header h1{margin:0;font-size:22px} header .sub{font-size:14px;opacity:.9}
+main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:14px;padding:14px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+canvas{width:100%;height:auto;display:block;border-radius:8px;background:#fff}
+label{display:block;font-weight:700;margin:10px 0 4px}
+select{width:100%;font-size:15px;padding:6px;border-radius:6px;border:1px solid var(--line)}
+input[type=range]{width:100%}
+.note{font-size:14px;color:var(--muted);margin-top:6px}
+.big{font-family:ui-monospace,Consolas,monospace;font-size:17px;background:#f2f5f9;border-radius:6px;padding:6px 8px;margin-top:6px;line-height:1.5}
+.ans{background:#fff7e6;border:1px solid #f0c36d;border-radius:8px;padding:8px;font-size:15px;margin-top:8px}
+.btn{font-size:15px;padding:7px 12px;border-radius:7px;border:1px solid var(--main);background:#fff;color:var(--main);cursor:pointer;margin:8px 6px 0 0}
+.up{color:var(--good);font-weight:700}.down{color:var(--bad);font-weight:700}
+table.t{border-collapse:collapse;margin-top:8px;font-size:15px;width:100%}table.t td,table.t th{border:1px solid var(--line);padding:4px 6px;text-align:center}table.t th{background:#eef3f9}.op{color:var(--aux);font-size:13px}
+</style>
+</head>
+<body>
+<header><h1>Log Review Lab</h1><span class="sub">AP Precalculus · Class 24 · what exponent? · isolate first · flip the graph · steps on a log scale</span></header>
+<main>
+  <div class="card"><canvas id="cv" width="960" height="520"></canvas><div class="note" id="cap"></div></div>
+  <div class="card">
+    <label for="preset">Situation</label><select id="preset"></select><div id="desc" class="note"></div>
+    <div id="ctl"></div><div class="big" id="out"></div><div class="ans" id="read"></div>
+  </div>
+</main>
+<script>
+"use strict";
+var P={
+ ladder:{m:"val",name:"Part 1 box · ladder of powers of 2",b:2,e:Math.log2(20),desc:"Move the number and read the exponent."},
+ lab:{m:"val",name:"E1 · FIU bacteria, T(x) = log₂ x",b:2,e:-3,desc:"x = 1/8 gives day −3. Try 8 and 20."},
+ fraction:{m:"val",name:"B1 · log₃(1/9)",b:3,e:-2,desc:"3 to what exponent gives 1/9?"},
+ isolate:{m:"iso",name:"P1 · 4 · 3ˣ = 324",k:4,b:3,x:4,desc:"Divide first, then take the log."},
+ flip:{m:"gr",name:"Part 2 box · −log₂ x",a:-1,b:2,h:0,desc:"Change the sign of a: both the direction and the bending flip."},
+ star:{m:"gr",name:"E2 · star magnitude −2 log x",a:-2,b:10,h:0,desc:"Each factor of 10 in x changes m by −2."},
+ pair:{m:"gr",name:"B2 · −log₃(x + 2)",a:-1,b:3,h:-2,desc:"Two answers: domain and asymptote."},
+ sound:{m:"sc",name:"P2 · decibels and pH",p:40,q:70,desc:"Subtract to count the steps, then use a power of 10."}
+};
+var cur,S={},$=function(i){return document.getElementById(i);},sel=$("preset"),BL=[2,3,4,5,10];
+Object.keys(P).forEach(function(k){var o=document.createElement("option");o.value=k;o.textContent=P[k].name;sel.appendChild(o);});
+function fmt(v){var r=Math.abs(v)>=1000?Math.round(v):Math.abs(v)>=1?Math.round(v*100)/100:Math.round(v*10000)/10000;if(r===0)r=0;return (r===0?0:r).toLocaleString("en-US",{maximumFractionDigits:4}).replace("-","−");}
+function pw(b,n){return n>=0?fmt(Math.pow(b,n)):"1/"+fmt(Math.pow(b,-n));}
+function slider(id,lab,a,b,st,v){S[id]=v;return '<label for="'+id+'">'+lab+' <span id="'+id+'v"></span></label><input id="'+id+'" type="range" min="'+a+'" max="'+b+'" step="'+st+'" value="'+v+'">';}
+function base(v){S.b=v;return '<label for="b">Base b</label><select id="b">'+BL.map(function(x){return '<option'+(x===v?" selected":"")+'>'+x+'</option>';}).join("")+'</select>';}
+function clr(){var g=$("cv").getContext("2d");g.setLineDash([]);g.clearRect(0,0,960,520);g.font="17px system-ui,Arial";g.textAlign="left";return g;}
+var MAIN="#1f4e79",AUX="#c55a11",MU="#5b6675";
+function axes(g,x0,x1,y0,y1){var fx=function(x){return 56+(x-x0)/(x1-x0)*888;},fy=function(y){return 14+(y1-y)/(y1-y0)*470;};
+ function st(sp){var a=[0.5,1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,50000,100000,1000000];for(var i=0;i<a.length;i++)if(sp/a[i]<=9)return a[i];return 1e7;}
+ g.strokeStyle="#e3e9f2";g.fillStyle=MU;g.lineWidth=1;g.font="15px system-ui,Arial";var s=st(x1-x0);for(var x=Math.ceil(x0/s)*s;x<=x1;x+=s){g.beginPath();g.moveTo(fx(x),14);g.lineTo(fx(x),484);g.stroke();g.fillText(fmt(x),fx(x)-7,504);}
+ s=st(y1-y0);for(var y=Math.ceil(y0/s)*s;y<=y1;y+=s){g.beginPath();g.moveTo(56,fy(y));g.lineTo(944,fy(y));g.stroke();g.fillText(fmt(y),4,fy(y)+5);}
+ g.strokeStyle="#555";g.lineWidth=1.5;if(y0<=0&&y1>=0){g.beginPath();g.moveTo(56,fy(0));g.lineTo(944,fy(0));g.stroke();}if(x0<=0&&x1>=0){g.beginPath();g.moveTo(fx(0),14);g.lineTo(fx(0),484);g.stroke();}return [fx,fy];}
+var D={
+ val:function(){var g=clr(),b=S.b,e=S.e;if(Math.abs(e-Math.round(e))<0.025)e=Math.round(e);var n=Math.floor(e+1e-9),ex=e===Math.round(e),x=Math.pow(b,e);
+  var X=function(k){return 60+(k+4)*76;};g.strokeStyle="#7f7f7f";g.lineWidth=3;g.beginPath();g.moveTo(40,250);g.lineTo(930,250);g.stroke();
+  g.textAlign="center";for(var k=-4;k<=7;k++){g.fillStyle=MAIN;g.beginPath();g.arc(X(k),250,7,0,7);g.fill();g.font="17px system-ui,Arial";g.fillText(pw(b,k),X(k),k%2?212:228);g.fillStyle=AUX;g.font="bold 20px system-ui,Arial";g.fillText(String(k).replace("-","−"),X(k),290);}
+  g.fillStyle=MAIN;g.font="16px system-ui,Arial";g.fillText("numbers x",80,170);g.fillStyle=AUX;g.fillText("exponents: log_"+b+" x",120,480);
+  g.fillStyle="#1b7f3b";g.beginPath();g.moveTo(X(e),304);g.lineTo(X(e)-10,390);g.lineTo(X(e)+10,390);g.closePath();g.fill();g.font="bold 20px system-ui,Arial";g.fillText("x "+(ex?"= "+pw(b,e):"≈ "+fmt(x)),Math.min(870,Math.max(90,X(e))),415);
+  $("ev").textContent=ex?pw(b,e):fmt(x);
+  $("out").innerHTML=ex?b+"<sup>"+fmt(e)+"</sup> = "+pw(b,e)+"<br>log_"+b+"("+pw(b,e)+") = <b>"+fmt(e)+"</b>":pw(b,n)+" &lt; "+fmt(x)+" &lt; "+pw(b,n+1)+"<br>log_"+b+"("+fmt(x)+") is between <b>"+fmt(n)+" and "+fmt(n+1)+"</b>";
+  $("read").innerHTML=x<1?"The number is a fraction less than 1, so the exponent is <b>negative</b>. The input is still positive.":ex?"An exact power gives an exact exponent.":"Not an exact power: answer with the two exponents, not with the powers.";$("cap").textContent="Each step to the right multiplies the number by b and adds 1 to the exponent.";},
+ iso:function(){var g=clr(),k=S.k,b=S.b,x=S.x,c=k*Math.pow(b,x),p=Math.pow(b,x),A=axes(g,0,6,0,Math.max(c*1.3,20)),ex=x===Math.round(x);
+  g.save();g.beginPath();g.rect(56,14,888,470);g.clip();g.strokeStyle=MAIN;g.lineWidth=3;g.beginPath();for(var i=0;i<=200;i++){var t=6*i/200,y=k*Math.pow(b,t);if(i)g.lineTo(A[0](t),A[1](y));else g.moveTo(A[0](t),A[1](y));}g.stroke();g.restore();
+  g.strokeStyle=AUX;g.lineWidth=2;g.setLineDash([8,6]);g.beginPath();g.moveTo(56,A[1](c));g.lineTo(A[0](x),A[1](c));g.lineTo(A[0](x),484);g.stroke();g.setLineDash([]);g.fillStyle=AUX;g.beginPath();g.arc(A[0](x),A[1](c),7,0,7);g.fill();g.font="17px system-ui,Arial";g.fillText(k+" · "+b+"ˣ = "+fmt(c),70,A[1](c)-10);
+  $("kv").textContent=k;$("xv").textContent=fmt(x);
+  $("out").innerHTML=k+" · "+b+"<sup>x</sup> = "+fmt(c)+"<br>divide by "+k+": "+b+"<sup>x</sup> = "+fmt(p)+"<br>x = log_"+b+"("+fmt(p)+") "+(ex?"= <b>"+fmt(x)+"</b>":"is between <b>"+Math.floor(x)+" and "+Math.ceil(x)+"</b>");
+  $("read").innerHTML=k===1?"With k = 1 there is nothing to divide.":"<span class='down'>Without dividing:</span> log_"+b+"("+fmt(c)+") ≈ "+fmt(Math.log(c)/Math.log(b))+", a different number.";$("cap").textContent="The dashed line shows where the curve reaches the target.";},
+ gr:function(){var g=clr(),a=S.a||1,b=S.b,h=S.h,x1=h+12,yy=Math.max(4,Math.abs(a)*4),A=axes(g,Math.min(-1,h-1),x1,-yy,yy);
+  g.setLineDash([8,6]);g.strokeStyle="#7f7f7f";g.lineWidth=2;g.beginPath();g.moveTo(A[0](h),14);g.lineTo(A[0](h),484);g.stroke();g.setLineDash([]);g.fillStyle=MU;g.fillText("x = "+fmt(h),A[0](h)+6,32);
+  function cv(s,col,w,al){g.save();g.globalAlpha=al;g.beginPath();g.rect(56,14,888,470);g.clip();g.strokeStyle=col;g.lineWidth=w;g.beginPath();for(var i=1;i<=400;i++){var u=(x1-h)*Math.pow(i/400,3),y=s*Math.log(u)/Math.log(b);if(i>1)g.lineTo(A[0](h+u),A[1](y));else g.moveTo(A[0](h+u),A[1](y));}g.stroke();g.restore();}
+  if(a<0)cv(-a,MAIN,2,.3);cv(a,a<0?AUX:MAIN,3.5,1);
+  $("av").textContent=fmt(a);$("hv").textContent=fmt(h);var ins=h===0?"x":"x "+(h>0?"− "+h:"+ "+(-h));
+  $("out").innerHTML="y = "+(a===1?"":a===-1?"−":fmt(a)+" ")+"log"+(b===10?"":"_"+b)+"("+ins+")<br>domain: x &gt; "+fmt(h)+"<br>asymptote: x = "+fmt(h);
+  $("read").innerHTML=(a>0?"<span class='up'>Increasing</span>, concave down ∩.":"<span class='down'>Decreasing</span>, concave up ∪. The light curve is the graph without the minus sign.")+" The sign of a does not change the domain or the asymptote.";$("cap").textContent="Only the inside of the log moves the dashed asymptote.";},
+ sc:function(){var g=clr(),ph=S.t==="pH",p=ph?S.p/10:S.p,q=ph?S.q/10:S.q,step=ph?1:10,mx=ph?14:140,n=Math.abs(q-p)/step,X=function(v){return 60+v/mx*840;};
+  g.strokeStyle="#7f7f7f";g.lineWidth=3;g.beginPath();g.moveTo(60,260);g.lineTo(900,260);g.stroke();g.textAlign="center";
+  for(var v=0;v<=mx;v+=step){g.fillStyle=MU;g.fillRect(X(v)-1,250,2,20);g.font="16px system-ui,Arial";g.fillText(v,X(v),295);}
+  var lo=Math.min(p,q),hi=Math.max(p,q);g.strokeStyle=AUX;g.lineWidth=2.5;for(v=lo;v<hi-1e-9;v+=step){var w=Math.min(v+step,hi);g.beginPath();g.moveTo(X(v),244);g.quadraticCurveTo((X(v)+X(w))/2,180,X(w),244);g.stroke();if(w-v>step*0.99){g.fillStyle=AUX;g.fillText("×10",(X(v)+X(w))/2,190);}}
+  [[p,"first",MAIN],[q,"second","#1b7f3b"]].forEach(function(r){g.fillStyle=r[2];g.beginPath();g.arc(X(r[0]),260,9,0,7);g.fill();g.font="bold 17px system-ui,Arial";g.fillText(r[1]+": "+fmt(r[0]),X(r[0]),r[1]==="first"?335:360);});
+  $("pv").textContent=fmt(p)+(ph?"":" dB");$("qv").textContent=fmt(q)+(ph?"":" dB");
+  $("out").innerHTML="difference: "+fmt(hi-lo)+(ph?"":" dB")+"<br>steps: "+fmt(n)+"<br>factor: 10<sup>"+fmt(n)+"</sup> "+(n===Math.round(n)?"= ":"≈ ")+"<b>"+fmt(Math.pow(10,n))+"</b>";
+  $("read").innerHTML=ph?"The LOWER pH is the more acidic one: "+(n?"pH "+fmt(lo)+" is "+fmt(Math.pow(10,n))+" times as acidic as pH "+fmt(hi)+".":"equal."):(n?fmt(hi)+" dB is "+fmt(Math.pow(10,n))+" times as intense as "+fmt(lo)+" dB.":"Equal levels.");$("cap").textContent="Each arc is one step: a factor of 10.";}
+};
+function draw(){D[cur.m]();}
+function load(k){cur=P[k];sel.value=k;$("desc").textContent=cur.desc;S={};var c="";
+ if(cur.m==="val")c=base(cur.b)+slider("e","Number x = ",-4,7,0.01,cur.e);
+ if(cur.m==="iso")c=slider("k","Factor k = ",1,10,1,cur.k)+base(cur.b)+slider("x","Solution x = ",1,5,0.25,cur.x);
+ if(cur.m==="gr")c=slider("a","a = ",-3,3,0.5,cur.a)+base(cur.b)+slider("h","Shift h = ",-5,5,1,cur.h);
+ if(cur.m==="sc"){S.t="dB";c='<button class="btn" data-t="dB">Decibels</button><button class="btn" data-t="pH">pH: lemonade 2, water 7</button>'+slider("p","First = ",0,140,5,cur.p)+slider("q","Second = ",0,140,5,cur.q);}
+ $("ctl").innerHTML=c;$("ctl").querySelectorAll("input,select").forEach(function(e){S[e.id]=+e.value;e.oninput=e.onchange=function(){S[e.id]=+e.value;if(e.id==="a"&&!S.a)S.a=0.5;draw();};});if(cur.e!=null)S.e=cur.e;
+ $("ctl").querySelectorAll("button").forEach(function(e){e.onclick=function(){S.t=e.getAttribute("data-t");var v=S.t==="pH"?[20,70]:[40,70];S.p=$("p").value=v[0];S.q=$("q").value=v[1];S.p=v[0];S.q=v[1];draw();};});draw();}
+sel.onchange=function(){location.hash=sel.value;};
+function fromHash(){var h=(location.hash||"").replace("#","");load(P[h]?h:"ladder");}
+window.addEventListener("hashchange",fromHash);fromHash();
+</script>
+</body></html>
