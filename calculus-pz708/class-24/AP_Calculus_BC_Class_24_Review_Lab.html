@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review Lab · AP Calculus BC Class 24</title>
+<style>
+:root{--bg:#f7f8fb;--card:#fff;--ink:#1b2430;--muted:#5b6675;--line:#d5dbe4;--main:#1f4e79;--aux:#c55a11;--good:#1b7f3b;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 16px;background:var(--main);color:#fff}
+header h1{margin:0;font-size:22px} header .sub{font-size:14px;opacity:.9}
+main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:14px;padding:14px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+canvas{width:100%;height:auto;display:block;border-radius:8px;background:#fff}
+label{display:block;font-weight:700;margin:10px 0 4px}
+select{width:100%;font-size:15px;padding:6px;border-radius:6px;border:1px solid var(--line)}
+input[type=range]{width:100%}
+.note{font-size:14px;color:var(--muted);margin-top:6px}
+.big{font-family:ui-monospace,Consolas,monospace;font-size:17px;background:#f2f5f9;border-radius:6px;padding:6px 8px;margin-top:6px;line-height:1.5}
+.ans{background:#fff7e6;border:1px solid #f0c36d;border-radius:8px;padding:8px;font-size:15px;margin-top:8px}
+.btn{font-size:15px;padding:7px 12px;border-radius:7px;border:1px solid var(--main);background:#fff;color:var(--main);cursor:pointer;margin:8px 6px 0 0}
+.up{color:var(--good);font-weight:700}.down{color:var(--bad);font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <h1>Review Lab</h1>
+  <span class="sub">AP Calculus BC · Class 24 · initial values · new limits · unequal widths · chain factor</span>
+</header>
+<main>
+  <div class="card">
+    <canvas id="c1" width="960" height="300"></canvas>
+    <canvas id="c2" width="960" height="270" style="margin-top:6px"></canvas>
+    <div class="note" id="cap"></div>
+  </div>
+  <div class="card">
+    <label for="preset">Situation</label>
+    <select id="preset"></select>
+    <div id="desc" class="note"></div>
+    <div id="ctl"></div>
+    <div class="big" id="out"></div>
+    <div class="ans" id="read"></div>
+  </div>
+</main>
+<script>
+"use strict";
+var P={
+ initial:{k:"iv",name:"Review box · f′(x) = 4x − 3, f(2) = 7",f:function(x){return 4*x-3;},F:function(x){return 2*x*x-3*x;},Fs:"2x² − 3x",x0:0,x1:4,a:2,v:7,b:3,C0:7,unit:"",lab:"f"},
+ battery:{k:"iv",name:"E29 · battery, B′(t) = 3√t, B(1) = 5",f:function(t){return 3*Math.sqrt(t);},F:function(t){return 2*Math.pow(t,1.5);},Fs:"2t^(3/2)",x0:0,x1:5,a:1,v:5,b:4,C0:5,unit:"kWh",lab:"B"},
+ bike:{k:"iv",name:"P29 · cyclist, v(t) = 4t + 3/t², s(1) = 4",f:function(t){return 4*t+3/(t*t);},F:function(t){return 2*t*t-3/t;},Fs:"2t² − 3/t",x0:0.5,x1:4,a:1,v:4,b:3,C0:4,unit:"m",lab:"s"},
+ limits:{k:"sub",name:"Review box · 4x/(x² + 1), u = x² + 1",f:function(x){return 4*x/(x*x+1);},g:function(u){return 2/u;},gs:"2/u",u:function(x){return x*x+1;},I:function(x){return 2*Math.log(x*x+1);},G:function(u){return 2*Math.log(u);},x0:0,x1:3,a:0,b:2,unit:""},
+ market:{k:"sub",name:"E30 · night market 3t√(t² + 9), u = t² + 9",f:function(t){return 3*t*Math.sqrt(t*t+9);},g:function(u){return 1.5*Math.sqrt(u);},gs:"1.5√u",u:function(t){return t*t+9;},I:function(t){return Math.pow(t*t+9,1.5);},G:function(u){return Math.pow(Math.max(u,0),1.5);},x0:0,x1:5,a:0,b:4,unit:"people"},
+ buoy:{k:"sub",name:"P30 · cos t (1 + sin t)², u = 1 + sin t",f:function(t){return Math.cos(t)*Math.pow(1+Math.sin(t),2);},g:function(u){return u*u;},gs:"u²",u:function(t){return 1+Math.sin(t);},I:function(t){return Math.pow(1+Math.sin(t),3)/3;},G:function(u){return u*u*u/3;},x0:0,x1:1.5707963,a:0,b:1.5707963,unit:""},
+ twoways:{k:"sub",name:"B30 · x(x² + 1)³, u = x² + 1",f:function(x){return x*Math.pow(x*x+1,3);},g:function(u){return u*u*u/2;},gs:"u³/2",u:function(x){return x*x+1;},I:function(x){return Math.pow(x*x+1,4)/8;},G:function(u){return u*u*u*u/8;},x0:0,x1:2.2,a:0,b:2,unit:""},
+ riemann:{k:"rie",name:"Review box · t: 0, 2, 5, 6",t:[0,2,5,6],v:[4,6,10,8],unit:""},
+ pool:{k:"rie",name:"E31 · Coconut Grove pool",t:[0,3,4,8],v:[10,14,16,20],unit:"liters"},
+ chain:{k:"cha",name:"P31 · upper limit 3x²: E(x) = ∫ from 2 to 3x² of √(t + 1) dt",f:function(t){return Math.sqrt(t+1);},x:1}
+};
+var cur,st={},$=function(i){return document.getElementById(i);},sel=$("preset");
+Object.keys(P).forEach(function(k){var o=document.createElement("option");o.value=k;o.textContent=P[k].name;sel.appendChild(o);});
+function fmt(v){var r=Math.round(v*100)/100;return (Math.abs(r)<1e-9?0:r).toString().replace("-","−");}
+function step(sp){var a=[0.5,1,2,5,10,20,25,50,100,200,500];for(var i=0;i<a.length;i++)if(sp/a[i]<=7)return a[i];return 1000;}
+function axes(id,xr,yr){var c=$(id),g=c.getContext("2d"),W=c.width,H=c.height,L=50,R=14,T=14,B=30;
+  var fx=function(x){return L+(x-xr[0])/(xr[1]-xr[0])*(W-L-R);},fy=function(y){return T+(yr[1]-y)/(yr[1]-yr[0])*(H-T-B);};
+  g.clearRect(0,0,W,H);g.font="16px system-ui,Arial";g.strokeStyle="#e3e9f2";g.fillStyle="#5b6675";g.lineWidth=1;g.setLineDash([]);
+  var xs=step((xr[1]-xr[0])*0.8),ys=step(yr[1]-yr[0]);
+  for(var x=Math.ceil(xr[0]/xs)*xs;x<=xr[1]+1e-9;x+=xs){g.beginPath();g.moveTo(fx(x),T);g.lineTo(fx(x),H-B);g.stroke();g.fillText(fmt(x),fx(x)-6,H-B+19);}
+  for(var y=Math.ceil(yr[0]/ys)*ys;y<=yr[1]+1e-9;y+=ys){g.beginPath();g.moveTo(L,fy(y));g.lineTo(W-R,fy(y));g.stroke();g.fillText(fmt(y),6,fy(y)+5);}
+  g.strokeStyle="#555";g.lineWidth=1.4;g.beginPath();g.moveTo(L,fy(0));g.lineTo(W-R,fy(0));g.stroke();return {g:g,x:fx,y:fy};}
+function range(fn,a,b,ex){var v=[0].concat(ex||[]);for(var i=0;i<=200;i++)v.push(fn(a+(b-a)*i/200));var lo=Math.min.apply(null,v),hi=Math.max.apply(null,v),p=(hi-lo)*0.1||1;return [lo<0?lo-p:0,hi+p];}
+function curve(A,fn,a,b,col,w){var g=A.g;g.strokeStyle=col;g.lineWidth=w;g.beginPath();for(var i=0;i<=240;i++){var t=a+(b-a)*i/240;if(i)g.lineTo(A.x(t),A.y(fn(t)));else g.moveTo(A.x(t),A.y(fn(t)));}g.stroke();}
+function shade(A,fn,a,b,col){var g=A.g;g.fillStyle=col;g.beginPath();g.moveTo(A.x(a),A.y(0));for(var i=0;i<=160;i++){var t=a+(b-a)*i/160;g.lineTo(A.x(t),A.y(fn(t)));}g.lineTo(A.x(b),A.y(0));g.closePath();g.fill();}
+function dot(A,x,y,col){A.g.fillStyle=col;A.g.beginPath();A.g.arc(A.x(x),A.y(y),7,0,7);A.g.fill();}
+function txt(A,s,x,y,col){A.g.fillStyle=col;A.g.fillText(s,x,y);}
+function slider(id,lab,min,max,stp,val){st[id]=val;return '<label for="'+id+'">'+lab+' <span id="'+id+'v"></span></label><input id="'+id+'" type="range" min="'+min+'" max="'+max+'" step="'+stp+'" value="'+val+'">';}
+function btns(a){return a.map(function(b){return '<button class="btn" data-m="'+b[0]+'">'+b[1]+'</button>';}).join("");}
+var GOOD="#1b7f3b",AUX="#c55a11",MAIN="#1f4e79";
+var D={
+ iv:function(p){var a=p.a,b=Math.max(st.b,a),C=st.C,ch=p.F(b)-p.F(a),Cok=p.v-p.F(a),hit=Math.abs(C-Cok)<0.01,F=function(x){return p.F(x)+C;};
+  var A=axes("c1",[p.x0,p.x1],range(p.f,p.x0,p.x1));shade(A,p.f,a,b,"rgba(27,127,59,.3)");curve(A,p.f,p.x0,p.x1,MAIN,3);txt(A,"rate: area from "+fmt(a)+" to "+fmt(b)+" = "+fmt(ch),64,32,GOOD);
+  var B=axes("c2",[p.x0,p.x1],range(function(x){return p.F(x)+Cok;},p.x0,p.x1,[p.F(p.x0),p.v,p.F(p.x1)+8]));curve(B,F,p.x0,p.x1,hit?GOOD:MAIN,3);dot(B,a,p.v,AUX);dot(B,b,F(b),hit?GOOD:MAIN);
+  txt(B,"amount: "+p.Fs+" + C, C = "+fmt(C)+"   (orange dot = known value)",64,32,hit?GOOD:MAIN);
+  $("bv").textContent=fmt(b);$("Cv").textContent=fmt(C);
+  $("out").innerHTML="known: "+p.lab+"("+fmt(a)+") = "+p.v+"<br>curve at "+fmt(a)+": "+fmt(p.F(a))+" + "+fmt(C)+" = <b>"+fmt(F(a))+"</b><br>"+p.lab+"("+fmt(b)+") = "+p.v+" + "+fmt(ch)+" = <b>"+fmt(p.v+ch)+"</b> "+p.unit;
+  $("read").innerHTML=hit?"<span class='up'>The curve passes through the known point: C = "+fmt(C)+".</span>":"<span class='down'>The curve misses the known point.</span> Move C until it passes through the orange dot. C is not automatically "+p.v+".";
+  $("cap").textContent="Top: the rate; its area is the change. Bottom: the amount; the known value picks one curve of the family.";},
+ sub:function(p){var a=p.a,b=st.b,ua=p.u(a),ub=p.u(b),old=st.m==="old",x=[old?a:ua,old?b:ub],val=p.I(b)-p.I(a),got=p.G(x[1])-p.G(Math.max(x[0],1e-9)),bad=!isFinite(got)||(old&&Math.abs(got-val)>1e-6);
+  var A=axes("c1",[p.x0,p.x1],range(p.f,p.x0,p.x1));shade(A,p.f,a,b,"rgba(27,127,59,.3)");curve(A,p.f,p.x0,p.x1,MAIN,3);txt(A,"original variable: "+fmt(a)+" to "+fmt(b)+", area "+fmt(val),64,32,MAIN);
+  var u0=0,u1=Math.max(p.u(p.x1),ub)*1.02,s0=(p.gs==="2/u")?0.35:0;var B=axes("c2",[u0,u1],range(p.g,s0||0.001,u1));
+  shade(B,p.g,Math.max(x[0],s0),x[1],old?"rgba(179,38,30,.3)":"rgba(197,90,17,.3)");curve(B,p.g,s0||0.001,u1,AUX,3);txt(B,p.gs+", u from "+fmt(x[0])+" to "+fmt(x[1])+(old?"  (old limits)":""),64,32,old?"#b3261e":AUX);
+  $("bv").textContent=fmt(b);
+  $("out").innerHTML="u("+fmt(a)+") = "+fmt(ua)+" · u("+fmt(b)+") = "+fmt(ub)+"<br>value with the original variable: <b>"+fmt(val)+"</b> "+p.unit+"<br>value in u: <b>"+(old&&p.gs==="2/u"&&a===0?"not defined at u = 0":fmt(got))+"</b>";
+  $("read").innerHTML=old?"<span class='down'>Old limits with u: a different region, so a wrong value.</span>":"<span class='up'>New limits with u: the two areas are equal.</span>";
+  $("cap").textContent="Top: the original integral. Bottom: the same integral in u. Try the old limits to see why they fail.";},
+ rie:function(p){var n=p.t.length-1,m=st.m,s=0,parts=[],mx=Math.max.apply(null,p.v)*1.2,A=axes("c1",[p.t[0],p.t[n]],[0,mx]),g=A.g;
+  for(var i=0;i<n;i++){var w=p.t[i+1]-p.t[i],l=p.v[i],r=p.v[i+1],h=m==="L"?l:m==="R"?r:(l+r)/2;s+=w*h;parts.push(w+"·"+fmt(h));
+   g.fillStyle=i%2?"rgba(31,78,121,.25)":"rgba(27,127,59,.25)";g.strokeStyle=MAIN;g.lineWidth=1.5;g.beginPath();g.moveTo(A.x(p.t[i]),A.y(0));g.lineTo(A.x(p.t[i]),A.y(m==="T"?l:h));g.lineTo(A.x(p.t[i+1]),A.y(m==="T"?r:h));g.lineTo(A.x(p.t[i+1]),A.y(0));g.closePath();g.fill();g.stroke();
+   txt(A,"width "+w,A.x((p.t[i]+p.t[i+1])/2)-28,A.y(0)-10,MAIN);}
+  for(i=0;i<=n;i++)dot(A,p.t[i],p.v[i],AUX);
+  var B=axes("c2",[p.t[0],p.t[n]],[0,s*1.15]),acc=0;for(i=0;i<n;i++){w=p.t[i+1]-p.t[i];h=m==="L"?p.v[i]:m==="R"?p.v[i+1]:(p.v[i]+p.v[i+1])/2;B.g.strokeStyle=AUX;B.g.lineWidth=3;B.g.beginPath();B.g.moveTo(B.x(p.t[i]),B.y(acc));acc+=w*h;B.g.lineTo(B.x(p.t[i+1]),B.y(acc));B.g.stroke();dot(B,p.t[i+1],acc,AUX);}
+  txt(B,"running total",64,32,AUX);
+  var avg=(p.t[n]-p.t[0])/n,one=0;for(i=0;i<n;i++)one+=avg*(m==="L"?p.v[i]:m==="R"?p.v[i+1]:(p.v[i]+p.v[i+1])/2);
+  $("out").innerHTML=parts.join(" + ")+" = <b>"+fmt(s)+"</b> "+p.unit+"<br>one average width for all: "+fmt(one)+" (wrong)";
+  $("read").innerHTML=m==="T"?"The trapezoidal sum is the average of the left and right sums.":"Each height is multiplied by its own width.";
+  $("cap").textContent="Top: the pieces, each with its own width. Bottom: the total as the pieces are added.";},
+ cha:function(p){var x=st.x,U=3*x*x,E=function(q){return 2/3*(Math.pow(3*q*q+1,1.5)-Math.pow(3,1.5));},dE=6*x*Math.sqrt(U+1);
+  var A=axes("c1",[0,12.6],[0,4.2]);shade(A,p.f,2,U,U>=2?"rgba(27,127,59,.3)":"rgba(179,38,30,.3)");curve(A,p.f,0,12.6,MAIN,3);dot(A,U,p.f(U),AUX);txt(A,"√(t + 1), upper limit 3x² = "+fmt(U),64,32,MAIN);
+  var B=axes("c2",[0,2],range(E,0,2));curve(B,E,0,2,MAIN,3);var g=B.g,d=0.35;g.strokeStyle=AUX;g.lineWidth=3;g.beginPath();g.moveTo(B.x(x-d),B.y(E(x)-d*dE));g.lineTo(B.x(x+d),B.y(E(x)+d*dE));g.stroke();dot(B,x,E(x),AUX);txt(B,"E(x) and its tangent line",64,32,MAIN);
+  $("xv").textContent=fmt(x);
+  $("out").innerHTML="height at the limit: √("+fmt(U)+" + 1) = "+fmt(p.f(U))+"<br>chain factor: 6x = "+fmt(6*x)+"<br>E′(x) = "+fmt(p.f(U))+" · "+fmt(6*x)+" ≈ <b>"+fmt(dE)+"</b>";
+  $("read").innerHTML="Move x: the limit 3x² moves 6x times as fast as x. That speed is the chain factor.";
+  $("cap").textContent="Top: the area up to 3x². Bottom: the accumulated value E(x); the orange line has slope E′(x).";}
+};
+function draw(){D[cur.k](cur);}
+function load(k){cur=P[k];sel.value=k;st={};var c="",d="";
+ if(cur.k==="iv"){c=slider("b","Final x or t = ",cur.a,cur.x1,0.1,cur.b)+slider("C","Constant C = ",-2,12,0.5,cur.C0);d="The curve starts with C equal to the known value. Is that right?";}
+ if(cur.k==="sub"){st.m="new";c=(k==="buoy"?slider("b","Upper limit = ",0.1,1.5707963,0.0001,cur.b):slider("b","Upper limit = ",0.5,cur.x1,0.1,cur.b))+btns([["new","New limits"],["old","Keep the old limits"]]);d="The same integral in two variables.";}
+ if(cur.k==="rie"){st.m="L";c=btns([["L","Left sum"],["R","Right sum"],["T","Trapezoidal sum"]]);d="Values from a table with unequal gaps.";}
+ if(cur.k==="cha"){c=slider("x","x = ",0.2,2,0.05,cur.x);d="The upper limit is a function of x.";}
+ $("desc").textContent=d;$("ctl").innerHTML=c;
+ $("ctl").querySelectorAll("input").forEach(function(e){st[e.id]=+e.value;e.oninput=function(){st[e.id]=+e.value;draw();};});
+ $("ctl").querySelectorAll("button").forEach(function(e){e.onclick=function(){st.m=e.getAttribute("data-m");draw();};});draw();}
+sel.onchange=function(){location.hash=sel.value;};
+function fromHash(){var h=(location.hash||"").replace("#","");load(P[h]?h:"initial");}
+window.addEventListener("hashchange",fromHash);fromHash();
+</script>
+</body>
+</html>
